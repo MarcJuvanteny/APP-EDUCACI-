@@ -12,7 +12,7 @@ describe("traduirErrorSupabase", () => {
   });
 
   it("tradueix els casos habituals a català clar", () => {
-    expect(window.traduirErrorSupabase("Invalid login credentials")).toBe("Correu o contrasenya incorrectes");
+    expect(window.traduirErrorSupabase("Invalid login credentials")).toBe("La contrasenya no coincideix amb aquest correu");
     expect(window.traduirErrorSupabase("JWT expired")).toMatch(/sessió ha caducat/i);
     expect(window.traduirErrorSupabase("Failed to fetch")).toMatch(/connectar/i);
     expect(window.traduirErrorSupabase('duplicate key value violates unique constraint "alumnes_pkey"')).toMatch(

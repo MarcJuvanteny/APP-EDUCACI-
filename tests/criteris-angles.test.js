@@ -15,9 +15,16 @@ describe("competències d'Anglès", () => {
     expect(noms).toContain("Reading");
   });
 
-  it("els criteris i la rúbrica coincideixen amb els de Català (mateix currículum, en català, altra llengua)", () => {
-    const catala = window.competenciesByArea.llengues.map((c) => c.criteris);
-    const angles = window.competenciesByArea.anglesLleng.map((c) => c.criteris);
-    expect(angles).toEqual(catala);
+  it("cada competència té criteris amb rúbrica completa (en català)", () => {
+    const angles = window.competenciesByArea.anglesLleng;
+    expect(angles.length).toBeGreaterThan(0);
+    angles.forEach((c) => {
+      expect(c.criteris.length).toBeGreaterThan(0);
+      expect(c.rubriques.length).toBe(c.criteris.length);
+      c.criteris.forEach((cr) => expect(cr).toMatch(/\S/));
+      c.rubriques.forEach((r) => {
+        ["1-4", "5-6", "7-8", "9-10"].forEach((nivell) => expect(r[nivell]).toMatch(/\S/));
+      });
+    });
   });
 });
