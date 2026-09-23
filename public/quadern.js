@@ -3,9 +3,8 @@ var prof = {nom:'Anna Garcia', centre:'Escola Montserrat', any:'2025-2026'};
 var cursosList = ['1r A','1r B','2n A','2n B','3r A','3r B','4t A','4t B','5e A','5e B','6e A','6e B'];
 var assignaturesList = ['Català','Castellà','Anglès','Matemàtiques','Medi','Música','Ed. Física','Arts','Valors','Competències transversals'];
 var trimestres = ['1r Trimestre','2n Trimestre','3r Trimestre'];
-// Nivell educatiu d'aquesta app concreta — es fa servir en registrar-se
-// (per validar el codi del centre del nivell correcte) i queda desat al
-// perfil del professor. Les altres apps que comparteixen la mateixa base
+// Nivell educatiu d'aquesta app concreta — s'envia en registrar-se i queda
+// desat al perfil del professor. Les altres apps que comparteixen la mateixa base
 // de dades (ESO, infantil) tenen aquesta mateixa constant amb el seu propi
 // valor al seu propi codi.
 var NIVELL_APP = 'primaria';
@@ -687,7 +686,7 @@ function dbUid(){ return authState.user && authState.user.id; }
 function traduirErrorSupabase(missatge){
   if(!missatge) return 'Error desconegut';
   var m=missatge.toLowerCase();
-  if(m.indexOf('invalid login credentials')!==-1) return 'Correu o contrasenya incorrectes';
+  if(m.indexOf('invalid login credentials')!==-1) return 'La contrasenya no coincideix amb aquest correu';
   if(m.indexOf('email not confirmed')!==-1) return 'Has de confirmar el teu correu abans d\'iniciar sessió (revisa la safata d\'entrada)';
   if(m.indexOf('user already registered')!==-1||m.indexOf('already registered')!==-1) return 'Ja hi ha un compte amb aquest correu';
   if(m.indexOf('jwt')!==-1||m.indexOf('session')!==-1&&m.indexOf('expired')!==-1) return 'La teva sessió ha caducat — torna a iniciar sessió';
@@ -944,48 +943,34 @@ function registrarCompte(){
   var nom=(document.getElementById('reg-user-nom').value||'').trim();
   var email=(document.getElementById('reg-user-email').value||'').trim().toLowerCase();
   var pass=(document.getElementById('reg-user-pass').value||'').trim();
-  var codiCentre=(document.getElementById('reg-codi-centre').value||'').trim();
+  var pass2=(document.getElementById('reg-user-pass2').value||'').trim();
   if(!nom){toast('Escriu el nom i cognoms');return;}
   if(!validarEmail(email)){toast('Correu electrònic no vàlid');return;}
   if(pass.length<6){toast('La contrasenya ha de tenir mínim 6 caràcters');return;}
-  if(!codiCentre){toast('Escriu el codi del centre');return;}
+  if(pass!==pass2){toast('Les contrasenyes no coincideixen');return;}
   var termsCheck=document.getElementById('reg-terms-check');
   if(!termsCheck||!termsCheck.checked){toast('Cal acceptar els termes i condicions i la política de privacitat');return;}
   ambBotoCarregant('reg-user-submit-btn','Creant compte…',function(){
-    // El codi es valida (i es "gasta" una plaça) ABANS de crear el compte, mai
-    // despres — aixi es garanteix que no es pot arribar a tenir un compte
-    // funcional sense un codi valid. Com a efecte secundari, si despres el
-    // signUp falla per un altre motiu (p. ex. correu ja registrat), la plaça
-    // ja s'ha gastat igualment — es un cas rar i es soluciona pujant el
-    // limit_professors d'aquell centre a la taula, no cal complicar el flux
-    // per evitar-ho.
-    return sb.rpc('consumir_codi_centre',{p_codi:codiCentre,p_nivell:NIVELL_APP}).then(function(rpcRes){
-      if(rpcRes.error){toast('Error validant el codi: '+traduirErrorSupabase(rpcRes.error.message));return;}
-      var fila=rpcRes.data&&rpcRes.data[0];
-      if(!fila){toast('Codi de centre no vàlid o sense places disponibles');return;}
-      var nomCentre=fila.nom_centre;
-      return sb.auth.signUp({email:email,password:pass,options:{data:{nom:nom,centre:nomCentre,codi_centre:codiCentre,nivell:NIVELL_APP}}}).then(function(res){
-        if(res.error){toast(traduirErrorSupabase(res.error.message));return;}
-        // Per no filtrar quins correus estan registrats, Supabase respon "sense error"
-        // fins i tot si el correu ja te un compte — es distingeix perque "identities"
-        // ve buit en aquest cas (un compte nou de veritat sempre en te com a minim 1).
-        var jaExisteix=res.data.user&&res.data.user.identities&&res.data.user.identities.length===0;
-        if(jaExisteix){
-          toast('Ja hi ha un compte amb aquest correu. Inicia sessió o recupera la contrasenya.');
-          showGatePas('g-login');
-          return;
-        }
-        if(!res.data.session){
-          toast('Compte creat ✓ Revisa el teu correu per confirmar-lo');
-          showGatePas('g-login');
-          return;
-        }
-        authState={isLogged:true,user:{id:res.data.user.id,email:res.data.user.email,nom:nom}};
-        prof.nom=nom;
-        prof.centre=nomCentre;
-        toast('Compte creat ✓');
-        anarAPasPostAuth();
-      });
+    return sb.auth.signUp({email:email,password:pass,options:{data:{nom:nom,nivell:NIVELL_APP}}}).then(function(res){
+      if(res.error){toast(traduirErrorSupabase(res.error.message));return;}
+      // Per no filtrar quins correus estan registrats, Supabase respon "sense error"
+      // fins i tot si el correu ja te un compte — es distingeix perque "identities"
+      // ve buit en aquest cas (un compte nou de veritat sempre en te com a minim 1).
+      var jaExisteix=res.data.user&&res.data.user.identities&&res.data.user.identities.length===0;
+      if(jaExisteix){
+        toast('Ja hi ha un compte amb aquest correu. Inicia sessió o recupera la contrasenya.');
+        showGatePas('g-login');
+        return;
+      }
+      if(!res.data.session){
+        toast('Compte creat ✓ Revisa el teu correu per confirmar-lo');
+        showGatePas('g-login');
+        return;
+      }
+      authState={isLogged:true,user:{id:res.data.user.id,email:res.data.user.email,nom:nom}};
+      prof.nom=nom;
+      toast('Compte creat ✓');
+      anarAPasPostAuth();
     });
   });
 }
@@ -1033,6 +1018,14 @@ function obrirEditarPerfil(){
       +'<div class="fg"><label class="flbl">Centre</label><input class="input" id="ep-centre" value="'+escHtml(prof.centre)+'"></div>'
       +'<div class="fg"><label class="flbl">Any escolar</label><input class="input" id="ep-any" value="'+escHtml(prof.any)+'"></div>'
     +'</div>'
+    +(window.__QUADERN_SUPABASE__&&authState.isLogged
+      ?'<div class="flbl" style="margin:6px 0 8px;">Canviar contrasenya <span style="font-weight:400;">(deixa-ho en blanc per mantenir l\'actual)</span></div>'
+        +'<div class="fg"><label class="flbl">Contrasenya actual</label><input class="input" id="ep-pass-actual" type="password" autocomplete="current-password"></div>'
+        +'<div class="g2" style="gap:8px;">'
+          +'<div class="fg"><label class="flbl">Contrasenya nova</label><input class="input" id="ep-pass-nova" type="password" autocomplete="new-password" placeholder="Mínim 6 caràcters"></div>'
+          +'<div class="fg"><label class="flbl">Repeteix-la</label><input class="input" id="ep-pass-nova2" type="password" autocomplete="new-password"></div>'
+        +'</div>'
+      :'')
     +'<div style="display:flex;gap:8px;">'
       +'<button class="btn btn-clay" style="flex:1;" onclick="guardarEdicioPerfil()">Guardar</button>'
       +'<button class="btn btn-ghost" onclick="tancarEditPerfil()">Cancel·lar</button>'
@@ -1049,6 +1042,40 @@ function tancarEditPerfil(){
 function guardarEdicioPerfil(){
   var nom=(document.getElementById('ep-nom').value||'').trim();
   if(!nom){toast('Escriu el nom');return;}
+  var inpActual=document.getElementById('ep-pass-actual');
+  var passActual=inpActual?(inpActual.value||'').trim():'';
+  var passNova=inpActual?(document.getElementById('ep-pass-nova').value||'').trim():'';
+  var passNova2=inpActual?(document.getElementById('ep-pass-nova2').value||'').trim():'';
+  if(passActual||passNova||passNova2){
+    if(!passActual){toast('Escriu la contrasenya actual');return;}
+    if(passNova.length<6){toast('La contrasenya nova ha de tenir mínim 6 caràcters');return;}
+    if(passNova!==passNova2){toast('Les contrasenyes noves no coincideixen');return;}
+    canviarContrasenya(passActual,passNova).then(function(ok){ if(ok) guardarEdicioPerfilDades(nom); });
+    return;
+  }
+  guardarEdicioPerfilDades(nom);
+}
+// Abans de canviar-la es comprova la contrasenya actual tornant a iniciar
+// sessió amb ella — updateUser() de Supabase no la demana, i sense aquesta
+// comprovació qualsevol que trobés una sessió oberta podria canviar-la.
+function canviarContrasenya(passActual,passNova){
+  var sb=window.__QUADERN_SUPABASE__;
+  var email=authState.user&&authState.user.email;
+  if(!sb||!email){toast('Cal tenir la sessió iniciada');return Promise.resolve(false);}
+  return sb.auth.signInWithPassword({email:email,password:passActual}).then(function(res){
+    if(res.error){
+      toast(res.error.message&&res.error.message.toLowerCase().indexOf('invalid login credentials')!==-1
+        ?'La contrasenya actual no és correcta':traduirErrorSupabase(res.error.message));
+      return false;
+    }
+    return sb.auth.updateUser({password:passNova}).then(function(res2){
+      if(res2.error){toast(traduirErrorSupabase(res2.error.message));return false;}
+      return true;
+    });
+  }).catch(function(err){ toast(traduirErrorSupabase(err&&err.message)); return false; });
+}
+function guardarEdicioPerfilDades(nom){
+  var canviadaPass=!!(document.getElementById('ep-pass-nova')&&document.getElementById('ep-pass-nova').value);
   prof.nom=nom;
   prof.centre=(document.getElementById('ep-centre').value||'').trim();
   prof.any=(document.getElementById('ep-any').value||'').trim();
@@ -1056,7 +1083,7 @@ function guardarEdicioPerfil(){
   tancarEditPerfil();
   renderGateCursos();
   updateNav();
-  toast('Perfil actualitzat ✓');
+  toast(canviadaPass?'Perfil i contrasenya actualitzats ✓':'Perfil actualitzat ✓');
   var sb=window.__QUADERN_SUPABASE__;
   if(sb) dbEscriu(dbGuardarPerfil(prof.nom,prof.centre,prof.any),'Error desant el perfil');
 }
