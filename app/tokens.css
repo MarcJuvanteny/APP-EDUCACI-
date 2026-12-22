@@ -3,28 +3,41 @@
  * shadow. Loaded once by app/layout.jsx for every page, and by Storybook.
  * public/quadern.css and the planning calendar read these variables; they do
  * not define colours of their own.
+ *
+ * Colour rule: seven base colours. Every other colour is one of them with
+ * opacity (color-mix with transparent) or mixed with ink. No other hex.
+ * tests/tokens.test.js checks this and the WCAG contrast of every pair the
+ * app uses.
  */
 :root {
-  /* ── Colour ── */
-  --ink: #262220;
-  --ink2: #6E665E;
-  --ink3: #A89F94;
-  --paper: #F6F2EA;
-  --surface: #FFFFFF;
-  --line: #E4DCCE;
-  --line2: #D6CCB9;
-  --clay: #B5562F;
-  --clay-l: #FBEAE0;
-  --moss: #566B47;
-  --moss-l: #EAEFE3;
-  --honey: #B98627;
-  --honey-l: #FBF1DE;
-  --plum: #6B4A6E;
-  --plum-l: #F1E8F1;
-  --sky: #3C6B82;
-  --sky-l: #E6EFF2;
-  --brun: #6B4C2A;
-  --brun-l: #F2EAE0;
+  /* ── Colour: base ── */
+  --ink: #262220;      /* text */
+  --paper: #F6F2EA;    /* page background */
+  --surface: #FFFFFF;  /* cards, fields, dialogs */
+  --clay: #B5562F;     /* brand accent, primary action, grade < 4 */
+  --moss: #566B47;     /* grade >= 7 */
+  --honey: #B98627;    /* grade 4, privacy note */
+  --sky: #3C6B82;      /* grade 5 - 6.9 */
+
+  /* ── Colour: derived ── */
+  --text-muted: color-mix(in srgb, var(--ink) 70%, transparent);
+  --border: color-mix(in srgb, var(--ink) 12%, transparent);
+  --border-strong: color-mix(in srgb, var(--ink) 20%, transparent);
+  --clay-deep: color-mix(in srgb, var(--clay) 80%, var(--ink)); /* primary hover; clay text on clay tint */
+  --clay-l: color-mix(in srgb, var(--clay) 10%, transparent);
+  --moss-l: color-mix(in srgb, var(--moss) 10%, transparent);
+  --honey-l: color-mix(in srgb, var(--honey) 14%, transparent);
+  --sky-l: color-mix(in srgb, var(--sky) 10%, transparent);
+
+  /* ── Colour: names the app's CSS and JS already use ── */
+  --ink2: var(--text-muted);
+  --ink3: var(--text-muted);
+  --line: var(--border);
+  --line2: var(--border-strong);
+  --plum: var(--clay);
+  --plum-l: var(--clay-l);
+  --brun: var(--clay);
+  --brun-l: var(--clay-l);
 
   /* ── Typography ── */
   --font-heading: 'Fraunces', serif;
@@ -36,9 +49,9 @@
   --rxl: 20px;
 
   /* ── Shadow ── */
-  --shadow-dropdown: 0 6px 18px rgba(0,0,0,.1);
-  --shadow-sticky: 2px 0 4px rgba(0,0,0,.04);
-  --shadow-popup: 0 20px 60px rgba(38,34,32,.2);
-  --shadow-tab: 0 1px 3px rgba(38,34,32,.08);
-  --overlay: rgba(38,34,32,.4);
+  --shadow-dropdown: 0 6px 18px color-mix(in srgb, var(--ink) 10%, transparent);
+  --shadow-sticky: 2px 0 4px color-mix(in srgb, var(--ink) 4%, transparent);
+  --shadow-popup: 0 20px 60px color-mix(in srgb, var(--ink) 20%, transparent);
+  --shadow-tab: 0 1px 3px color-mix(in srgb, var(--ink) 8%, transparent);
+  --overlay: color-mix(in srgb, var(--ink) 40%, transparent);
 }

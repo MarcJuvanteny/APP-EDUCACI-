@@ -1132,7 +1132,7 @@ function gatePas3(){
   sels.forEach(function(el){mesCursos.push({curs:el.dataset.curs,assigns:[]});});
   var cont=document.getElementById('assigns-container');
   cont.innerHTML=mesCursos.map(function(mc,i){
-    return '<div style="margin-bottom:14px;"><div style="font-size:13px;font-weight:700;color:var(--clay);margin-bottom:7px;">'+escHtml(mc.curs)+'</div>'
+    return '<div style="margin-bottom:14px;"><div style="font-size:13px;font-weight:700;color:var(--clay-deep);margin-bottom:7px;">'+escHtml(mc.curs)+'</div>'
       +'<div class="subj-chips" data-cidx="'+i+'">'
       +assignaturesList.map(function(s){ return '<button class="subj-chip" onclick="this.classList.toggle(\'sel\')">'+escHtml(s)+'</button>'; }).join('')
       +'</div></div>';
@@ -1165,7 +1165,7 @@ function renderGateCursos(){
     var bord=isSel?'var(--clay)':'var(--line)';
     var bg=isSel?'var(--clay-l)':'var(--surface)';
     var icoBg=isSel?'var(--clay)':'var(--paper)';
-    var icoCol=isSel?'#fff':'var(--ink)';
+    var icoCol=isSel?'var(--surface)':'var(--ink)';
     h+='<div data-ci="'+ci+'" onclick="selCurs('+ci+')" style="border:1.5px solid '+bord+';border-radius:var(--rl);padding:16px 18px;margin-bottom:10px;background:'+bg+';cursor:pointer;transition:border-color .15s;touch-action:manipulation;">';
     h+='<div style="display:flex;align-items:center;gap:14px;">';
     h+='<div style="width:44px;height:44px;border-radius:10px;background:'+icoBg+';color:'+icoCol+';display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;overflow:hidden;">'+escHtml(mc.curs.trim().substring(0,3).trim())+'</div>';
@@ -1203,10 +1203,10 @@ function confirmarEliminarCurs(ci){
     +'<div style="font-size:32px;text-align:center;margin-bottom:10px;">⚠️</div>'
     +'<div class="popup-head" style="text-align:center;">Eliminar curs</div>'
     +'<div style="font-size:13px;color:var(--ink2);text-align:center;margin-bottom:10px;">Eliminaràs: <b>'+escHtml(mc.curs)+'</b></div>'
-    +'<div style="font-size:12.5px;color:var(--clay);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Es perdran totes les notes, activitats i events d\'aquest curs. Aquesta acció no es pot desfer.</div>'
+    +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Es perdran totes les notes, activitats i events d\'aquest curs. Aquesta acció no es pot desfer.</div>'
     +'<div class="fg"><label class="flbl">Per confirmar, escriu el nom del curs: <b>'+escHtml(mc.curs)+'</b></label><input class="input" id="del-curs-confirm" oninput="checkDelCursInput(this)" autocomplete="off"></div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" id="del-curs-btn" disabled style="flex:1;background:var(--clay);color:#fff;border-color:var(--clay);" onclick="eliminarCursConfirmat('+ci+')">Sí, eliminar</button>'
+      +'<button class="btn btn-danger" id="del-curs-btn" disabled style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarCursConfirmat('+ci+')">Sí, eliminar</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelCurs()">Cancel·lar</button>'
     +'</div>'
   +'</div>';
@@ -1273,10 +1273,10 @@ function confirmarEliminarAssignatura(ci,si){
     +'<div style="font-size:32px;text-align:center;margin-bottom:10px;">⚠️</div>'
     +'<div class="popup-head" style="text-align:center;">Eliminar assignatura</div>'
     +'<div style="font-size:13px;color:var(--ink2);text-align:center;margin-bottom:10px;">Eliminaràs <b>'+escHtml(subj)+'</b> de <b>'+escHtml(mc.curs)+'</b></div>'
-    +'<div style="font-size:12.5px;color:var(--clay);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Es perdran totes les notes i activitats d\'aquesta assignatura per a aquest curs. Aquesta acció no es pot desfer.</div>'
+    +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Es perdran totes les notes i activitats d\'aquesta assignatura per a aquest curs. Aquesta acció no es pot desfer.</div>'
     +'<div class="fg"><label class="flbl">Per confirmar, escriu el nom de l\'assignatura: <b>'+escHtml(subj)+'</b></label><input class="input" id="del-assig-confirm" oninput="checkDelAssigInput(this)" autocomplete="off"></div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" id="del-assig-btn" disabled style="flex:1;background:var(--clay);color:#fff;border-color:var(--clay);" onclick="eliminarAssignaturaConfirmat('+ci+','+si+')">Sí, eliminar</button>'
+      +'<button class="btn btn-danger" id="del-assig-btn" disabled style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarAssignaturaConfirmat('+ci+','+si+')">Sí, eliminar</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelAssig()">Cancel·lar</button>'
     +'</div>'
   +'</div>';
@@ -1628,7 +1628,7 @@ function renderAlumnes(){
     var shortNom=comp.nom.split(' ').slice(0,2).join(' ');
     return '<th style="text-align:center;padding:8px 8px;font-size:9px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.03em;line-height:1.3;white-space:normal;max-width:80px;">'+shortNom+'</th>';
   }).join('');
-  var mitjaCol='<th style="text-align:center;padding:8px 8px;font-size:9px;font-weight:700;color:var(--clay);text-transform:uppercase;background:var(--clay-l);">Mitjana</th>';
+  var mitjaCol='<th style="text-align:center;padding:8px 8px;font-size:9px;font-weight:700;color:var(--clay-deep);text-transform:uppercase;background:var(--clay-l);">Mitjana</th>';
   var thead='<thead><tr style="background:var(--paper);">'
     +'<th style="text-align:center;padding:8px 6px;font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;width:30px;">#</th>'
     +'<th style="text-align:left;padding:8px 12px;font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;min-width:160px;">Alumne</th>'
@@ -1816,7 +1816,7 @@ function actualitzarCompTiles(){
     +'</div>';
   }).join('')
     +'<div class="comp-tile" onclick="obrirProves()">'
-      +'<div class="comp-ico" style="background:var(--clay-l);color:var(--clay);">PR</div>'
+      +'<div class="comp-ico" style="background:var(--clay-l);color:var(--clay-deep);">PR</div>'
       +'<div><div style="font-size:13px;font-weight:700;">'+pv('mot')+'</div>'
         +'<div style="font-size:11px;color:var(--ink3);">'+getProves().length+' '+pv('mot').toLowerCase()+'(s)</div></div>'
       +'<span style="margin-left:auto;color:var(--ink3);">›</span>'
@@ -1851,7 +1851,7 @@ function openComp(compId){
     +acts.map(function(act){
       return '<th style="min-width:100px;text-align:center;vertical-align:top;padding:8px 6px;">'
         +'<div style="display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:3px;cursor:pointer;" data-cid="'+compId+'" data-aid="'+act.id+'" onclick="openGraellaBtn(this)">'
-          +'<span style="font-size:10px;color:var(--clay);text-decoration:underline;line-height:1.4;">'+escHtml(act.nom)+'</span>'
+          +'<span style="font-size:10px;color:var(--clay-deep);text-decoration:underline;line-height:1.4;">'+escHtml(act.nom)+'</span>'
         +'</div>'
         +'<span style="font-size:9px;color:var(--ink3);font-weight:400;display:block;margin-bottom:5px;">'+act.data+'</span>'
         +'</th>';
@@ -1875,9 +1875,9 @@ function openComp(compId){
   var mitjanaClasseGlobal=globalsVals.length?Math.round(globalsVals.reduce(function(x,y){return x+y;},0)/globalsVals.length*10)/10:null;
 
   html+='<tr style="background:var(--clay-l);">'
-    +'<td class="sticky" style="padding:6px 12px;background:var(--clay-l);font-size:11px;font-weight:700;color:var(--clay);text-transform:uppercase;letter-spacing:.02em;">Mitjana de classe</td>'
-    +mitjanesClasseAct.map(function(n){ return '<td style="text-align:center;padding:6px 8px;font-size:12px;font-weight:700;color:var(--clay);">'+(n!=null?n:'—')+'</td>'; }).join('')
-    +'<td style="text-align:center;padding:6px 8px;font-size:12px;font-weight:700;color:var(--clay);">'+(mitjanaClasseGlobal!=null?mitjanaClasseGlobal:'—')+'</td>'
+    +'<td class="sticky" style="padding:6px 12px;background:var(--clay-l);font-size:11px;font-weight:700;color:var(--clay-deep);text-transform:uppercase;letter-spacing:.02em;">Mitjana de classe</td>'
+    +mitjanesClasseAct.map(function(n){ return '<td style="text-align:center;padding:6px 8px;font-size:12px;font-weight:700;color:var(--clay-deep);">'+(n!=null?n:'—')+'</td>'; }).join('')
+    +'<td style="text-align:center;padding:6px 8px;font-size:12px;font-weight:700;color:var(--clay-deep);">'+(mitjanaClasseGlobal!=null?mitjanaClasseGlobal:'—')+'</td>'
   +'</tr>';
 
   html+=alumnes.map(function(al,ai){
@@ -2157,9 +2157,9 @@ function confirmarEliminarProva(){
     +'<div style="font-size:32px;text-align:center;margin-bottom:10px;">⚠️</div>'
     +'<div class="popup-head" style="text-align:center;">'+pv('eliminarTitle')+'</div>'
     +'<div style="font-size:13px;color:var(--ink2);text-align:center;margin-bottom:10px;">'+pv('eliminaras')+': <b>'+escHtml(g.nom)+'</b></div>'
-    +'<div style="font-size:12.5px;color:var(--clay);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">'+pv('perdran')+' ('+escHtml(g.comps.map(function(x){return x.comp.nom;}).join(', '))+').</div>'
+    +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">'+pv('perdran')+' ('+escHtml(g.comps.map(function(x){return x.comp.nom;}).join(', '))+').</div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" style="flex:1;background:var(--clay);color:#fff;border-color:var(--clay);" onclick="eliminarProvaConfirmat()">'+pv('siEliminar')+'</button>'
+      +'<button class="btn btn-danger" style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarProvaConfirmat()">'+pv('siEliminar')+'</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelProva()">'+pv('cancelar')+'</button>'
     +'</div>'
   +'</div>';
@@ -2453,7 +2453,7 @@ function renderCfgAlumnes(){
     return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);'+(inactiu?'opacity:.5;':'')+'">'
       +'<span style="font-size:11px;color:var(--ink3);font-weight:700;width:18px;flex-shrink:0;text-align:right;">'+(i+1)+'</span>'
       +ava(al,26,10)
-      +(al.id?'<span style="font-size:10px;font-weight:700;color:var(--clay);background:var(--clay-l);padding:2px 6px;border-radius:4px;flex-shrink:0;">'+al.id+'</span>':'')
+      +(al.id?'<span style="font-size:10px;font-weight:700;color:var(--clay-deep);background:var(--clay-l);padding:2px 6px;border-radius:4px;flex-shrink:0;">'+al.id+'</span>':'')
       +'<span style="flex:1;font-size:13px;font-weight:500;'+(inactiu?'text-decoration:line-through;':'')+'">'+escHtml(al.nom)+'</span>'
       +(inactiu?'<span style="font-size:10px;font-weight:700;color:var(--ink3);background:var(--paper);padding:2px 6px;border-radius:4px;flex-shrink:0;">Inactiu</span>':'')
       +'<button class="btn btn-sm" onclick="obrirEditarAlumne('+i+')">Editar</button>'
@@ -2547,10 +2547,10 @@ function processFile(file){
   // Es serveix des del propi domini (public/xlsx.full.min.js), no d'un CDN
   // extern — perque un tallafocs/xarxa que bloquegi dominis de tercers
   // (comu en centres educatius) no trenqui la importacio d'Excel.
-  if(typeof XLSX==='undefined'){var s=document.createElement('script');s.src='/xlsx.full.min.js?v='+(window.__QUADERN_ASSET_VERSION__||'');s.onload=function(){readXLSX(file);};s.onerror=function(){fb.innerHTML='<div style="color:var(--clay);">Error carregant la llibreria d\'Excel. Prova amb CSV.</div>';};document.head.appendChild(s);}
+  if(typeof XLSX==='undefined'){var s=document.createElement('script');s.src='/xlsx.full.min.js?v='+(window.__QUADERN_ASSET_VERSION__||'');s.onload=function(){readXLSX(file);};s.onerror=function(){fb.innerHTML='<div style="color:var(--clay-deep);">Error carregant la llibreria d\'Excel. Prova amb CSV.</div>';};document.head.appendChild(s);}
   else{readXLSX(file);}
 }
-function readXLSX(file){var r=new FileReader();r.onload=function(e){try{var wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];processRows(XLSX.utils.sheet_to_json(ws,{header:1,defval:''}));}catch(err){document.getElementById('excel-feedback').innerHTML='<div style="color:var(--clay);">Error: '+err.message+'</div>';}};r.readAsArrayBuffer(file);}
+function readXLSX(file){var r=new FileReader();r.onload=function(e){try{var wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});var ws=wb.Sheets[wb.SheetNames[0]];processRows(XLSX.utils.sheet_to_json(ws,{header:1,defval:''}));}catch(err){document.getElementById('excel-feedback').innerHTML='<div style="color:var(--clay-deep);">Error: '+err.message+'</div>';}};r.readAsArrayBuffer(file);}
 // Files que probablement NO son un alumne (nom del centre, curs, capcalera
 // repetida...) — es proposen ja desmarcades a la previsualitzacio, pero mai
 // es descarten soles: el professor sempre les pot tornar a marcar. Cal
@@ -2616,7 +2616,7 @@ function renderPreviewImportacioLlista(){
   cont.innerHTML=importPendent.map(function(c,i){
     return '<label class="import-preview-row">'
       +'<input type="checkbox" data-idx="'+i+'" '+(c.dubtos?'':'checked')+' onchange="actualitzarComptadorImport()">'
-      +'<span style="flex:1;'+(c.dubtos?'color:var(--clay);':'')+'">'+escHtml(c.nom)+'</span>'
+      +'<span style="flex:1;'+(c.dubtos?'color:var(--clay-deep);':'')+'">'+escHtml(c.nom)+'</span>'
       +(c.dubtos?'<span class="import-preview-flag">no sembla un alumne</span>':'')
     +'</label>';
   }).join('');
@@ -2767,7 +2767,7 @@ function renderRubrica(){
         ta.dataset.ci = ci;
         ta.dataset.rang = e.rang;
         ta.value = rubRow[e.rang] || '';
-        ta.onfocus = function(){ this.style.borderColor='#aaa'; };
+        ta.onfocus = function(){ this.style.borderColor='var(--border-strong)'; };
         ta.onblur = function(){ saveRubrica(this); };
         td.appendChild(ta);
         tr.appendChild(td);
@@ -2778,7 +2778,7 @@ function renderRubrica(){
       tdDel.style.cssText = 'padding:4px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:center;';
       var delBtn = document.createElement('button');
       delBtn.className = 'btn btn-sm';
-      delBtn.style.cssText = 'color:var(--clay);padding:3px 7px;';
+      delBtn.style.cssText = 'color:var(--clay-deep);padding:3px 7px;';
       delBtn.textContent = '✕';
       delBtn.onclick = (function(cid, idx){ return function(){ confirmarEliminarCriteri(cid, idx); }; })(comp.id, ci);
       tdDel.appendChild(delBtn);
@@ -2826,9 +2826,9 @@ function confirmarEliminarCriteri(compId,ci){
     +'<div style="font-size:32px;text-align:center;margin-bottom:10px;">⚠️</div>'
     +'<div class="popup-head" style="text-align:center;">Eliminar criteri</div>'
     +'<div style="font-size:13px;color:var(--ink2);text-align:center;margin-bottom:10px;">Eliminaràs: <b>'+escHtml(nom)+'</b></div>'
-    +'<div style="font-size:12.5px;color:var(--clay);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Un cop eliminat, aquest apartat de la rúbrica es perdrà per sempre i no es podrà recuperar.</div>'
+    +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Un cop eliminat, aquest apartat de la rúbrica es perdrà per sempre i no es podrà recuperar.</div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" style="flex:1;background:var(--clay);color:#fff;border-color:var(--clay);" onclick="eliminarCriteri(\''+compId+'\','+ci+')">Sí, eliminar</button>'
+      +'<button class="btn btn-danger" style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarCriteri(\''+compId+'\','+ci+')">Sí, eliminar</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelCriteri()">Cancel·lar</button>'
     +'</div>'
   +'</div>';
@@ -3099,7 +3099,7 @@ function infRenderFitxers(){
       +'<div style="flex:1;"><div style="font-size:12.5px;font-weight:600;">'+escHtml(d.assignatura||'?')
         +(j.propi?' <span class="pill p-moss" style="font-size:9px;margin-left:4px;">Propi</span>':'')+'</div>'
         +'<div style="font-size:11px;color:var(--ink3);">'+escHtml(d.curs||'')+(d.trimestre?' · '+escHtml(d.trimestre):'')+' · '+escHtml(d.professor||'')+'</div>'
-        +(noCoincideix?'<div style="font-size:10.5px;color:var(--clay);font-weight:600;margin-top:2px;">⚠ No coincideix amb "'+escHtml(trimSel)+'" — no s\'inclourà a l\'informe</div>':'')
+        +(noCoincideix?'<div style="font-size:10.5px;color:var(--clay-deep);font-weight:600;margin-top:2px;">⚠ No coincideix amb "'+escHtml(trimSel)+'" — no s\'inclourà a l\'informe</div>':'')
       +'</div>'
       +'<button class="btn btn-sm btn-danger" onclick="infJSONs.splice('+i+',1);infRenderFitxers()">✕</button>'
     +'</div>';
@@ -3561,7 +3561,7 @@ function openGraella(compId, actId){
     +'<th class="sticky" style="min-width:150px;background:var(--paper);">Alumne</th>'
     +comp.criteris.map(function(crit,ci){
       return '<th style="min-width:110px;max-width:140px;text-align:center;padding:9px 8px;white-space:normal;line-height:1.4;vertical-align:top;cursor:pointer;" data-cid="'+compId+'" data-ci="'+ci+'" onclick="showRubricaPopBtn(this)">'
-        +'<span style="font-size:10px;color:var(--clay);text-decoration:underline;line-height:1.5;">'+escHtml(crit)+'</span></th>';
+        +'<span style="font-size:10px;color:var(--clay-deep);text-decoration:underline;line-height:1.5;">'+escHtml(crit)+'</span></th>';
     }).join('')
     +'<th style="text-align:center;background:var(--paper);min-width:65px;font-size:10px;">Global</th>'
     +'<th style="min-width:140px;font-size:10px;color:var(--ink2);">Comentari</th>'
@@ -3607,9 +3607,9 @@ function confirmarEliminarActivitat(){
     +'<div style="font-size:32px;text-align:center;margin-bottom:10px;">⚠️</div>'
     +'<div class="popup-head" style="text-align:center;">Eliminar activitat</div>'
     +'<div style="font-size:13px;color:var(--ink2);text-align:center;margin-bottom:10px;">Eliminaràs: <b>'+escHtml(act.nom)+'</b></div>'
-    +'<div style="font-size:12.5px;color:var(--clay);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Es perdran totes les notes d\'aquesta activitat per a tots els alumnes. Aquesta acció no es pot desfer.</div>'
+    +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Es perdran totes les notes d\'aquesta activitat per a tots els alumnes. Aquesta acció no es pot desfer.</div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" style="flex:1;background:var(--clay);color:#fff;border-color:var(--clay);" onclick="eliminarActivitatConfirmat()">Sí, eliminar</button>'
+      +'<button class="btn btn-danger" style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarActivitatConfirmat()">Sí, eliminar</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelActivitat()">Cancel·lar</button>'
     +'</div>'
   +'</div>';

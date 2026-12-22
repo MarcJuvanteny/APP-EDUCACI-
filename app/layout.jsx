@@ -34,7 +34,7 @@ export default function RootLayout({ children }) {
               right: 6,
               fontSize: 10,
               fontFamily: "monospace",
-              color: "#00000055",
+              color: "var(--text-muted)",
               background: "transparent",
               pointerEvents: "none",
               zIndex: 9999,

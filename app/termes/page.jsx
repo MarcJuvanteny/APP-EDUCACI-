@@ -2,14 +2,16 @@ export const metadata = {
   title: "Términos y condiciones — SeJus",
 };
 
+// Read from the design tokens (app/tokens.css), loaded by app/layout.jsx.
 const COLORS = {
-  ink: "#262220",
-  ink2: "#6E665E",
-  ink3: "#A89F94",
-  paper: "#F6F2EA",
-  surface: "#FFFFFF",
-  line: "#E4DCCE",
-  clay: "#B5562F",
+  ink: "var(--ink)",
+  ink2: "var(--text-muted)",
+  ink3: "var(--text-muted)",
+  paper: "var(--paper)",
+  surface: "var(--surface)",
+  line: "var(--border)",
+  clay: "var(--clay)",
+  clayText: "var(--clay-deep)", // clay text: passes 4.5:1 on white and on paper
 };
 
 export default function TermesPage() {
@@ -200,7 +202,7 @@ const eyebrowStyle = {
   fontSize: 11,
   letterSpacing: "0.14em",
   textTransform: "uppercase",
-  color: COLORS.clay,
+  color: COLORS.clayText,
   fontWeight: 600,
   marginBottom: 8,
 };
@@ -251,7 +253,7 @@ const ulStyle = {
 };
 
 const linkStyle = {
-  color: COLORS.clay,
+  color: COLORS.clayText,
   fontWeight: 600,
   textDecoration: "none",
 };
@@ -261,6 +263,6 @@ const backStyle = {
   marginTop: 28,
   fontSize: 13,
   fontWeight: 600,
-  color: COLORS.clay,
+  color: COLORS.clayText,
   textDecoration: "none",
 };

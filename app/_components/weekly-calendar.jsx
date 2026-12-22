@@ -30,24 +30,23 @@ const HORES = Array.from({ length: (1020 - 480) / 30 }).map((_, idx) => {
   const min = 480 + idx * 30;
   return { label: formatMin(min), end: formatMin(min + 30), idx, min };
 });
+// Course colours read the design tokens (app/tokens.css); no hex here.
 const COLORS = {
-  clay: "#B5562F",
-  moss: "#566B47",
-  honey: "#B98627",
-  sky: "#3C6B82",
-  plum: "#6B4A6E",
-  gray: "#8b8371",
+  clay: "var(--clay)",
+  moss: "var(--moss)",
+  honey: "var(--honey)",
+  sky: "var(--sky)",
+  gray: "var(--text-muted)",
 };
-// Variants pastel (mateixa paleta que quadern.css --*-l) per a les activitats creades.
+// Tints of the same colours (opacity of the base, see tokens.css).
 const COLORS_LIGHT = {
-  clay: "#FBEAE0",
-  moss: "#EAEFE3",
-  honey: "#FBF1DE",
-  sky: "#E6EFF2",
-  plum: "#F1E8F1",
-  gray: "#EDE7DB",
+  clay: "var(--clay-l)",
+  moss: "var(--moss-l)",
+  honey: "var(--honey-l)",
+  sky: "var(--sky-l)",
+  gray: "var(--paper)",
 };
-const PALETA_CURSOS = ["clay", "moss", "honey", "sky", "plum"];
+const PALETA_CURSOS = ["clay", "moss", "honey", "sky"];
 // Construeix el mapa curs->color a partir dels cursos que realment apareixen als
 // events carregats (ordenats alfabeticament perque l'assignacio sigui estable
 // entre recarregues), garantint que cada curs real te un color diferent mentre
@@ -72,10 +71,12 @@ function estilEvent(ev, cursColorMap) {
   const key = corPerCurs(ev.curs, cursColorMap);
   const solid = COLORS[key];
   const light = COLORS_LIGHT[key];
+  // Text is always ink: honey and clay text can't reach 4.5:1 on white or on
+  // their own tint. The course colour is carried by the fill and the border.
   if (ev.creatPelProfessor) {
-    return { background: "#fff", color: solid, border: "1.5px solid " + solid };
+    return { background: "var(--surface)", color: "var(--ink)", border: "1.5px solid " + solid };
   }
-  return { background: light, color: solid, border: "1px solid " + solid + "55" };
+  return { background: light, color: "var(--ink)", border: "1px solid color-mix(in srgb, " + solid + " 33%, transparent)" };
 }
 
 const EVENTS_INICIALS = [

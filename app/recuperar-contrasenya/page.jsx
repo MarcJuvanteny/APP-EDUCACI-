@@ -3,17 +3,19 @@
 import { useEffect, useState } from "react";
 import { createSupabaseClient } from "../lib/supabaseClient";
 
+// Read from the design tokens (app/tokens.css), loaded by app/layout.jsx.
 const COLORS = {
-  ink: "#262220",
-  ink2: "#6E665E",
-  ink3: "#A89F94",
-  paper: "#F6F2EA",
-  surface: "#FFFFFF",
-  line: "#E4DCCE",
-  clay: "#B5562F",
-  clayHover: "#9C4423",
-  clayLight: "#FBEAE0",
-  moss: "#566B47",
+  ink: "var(--ink)",
+  ink2: "var(--text-muted)",
+  ink3: "var(--text-muted)",
+  paper: "var(--paper)",
+  surface: "var(--surface)",
+  line: "var(--border)",
+  clay: "var(--clay)",
+  clayText: "var(--clay-deep)", // clay text: passes 4.5:1 on white and on paper
+  clayHover: "var(--clay-deep)",
+  clayLight: "var(--clay-l)",
+  moss: "var(--moss)",
 };
 
 export default function RecuperarContrasenyaPage() {
@@ -90,7 +92,7 @@ export default function RecuperarContrasenyaPage() {
             fontSize: 11,
             letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: COLORS.clay,
+            color: COLORS.clayText,
             fontWeight: 600,
             marginBottom: 8,
           }}
@@ -145,7 +147,7 @@ export default function RecuperarContrasenyaPage() {
               />
             </div>
             {errorMsg && (
-              <div style={{ color: COLORS.clay, fontSize: 12.5, marginBottom: 10 }}>
+              <div style={{ color: COLORS.clayText, fontSize: 12.5, marginBottom: 10 }}>
                 {errorMsg}
               </div>
             )}
@@ -222,7 +224,7 @@ const btnStyle = {
   display: "inline-block",
   textAlign: "center",
   background: COLORS.clay,
-  color: "#fff",
+  color: "var(--surface)",
   textDecoration: "none",
   borderRadius: 8,
   padding: "10px 14px",

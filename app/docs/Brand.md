@@ -2,17 +2,13 @@ BRANDING SPECS:
 
 App name: SeJus
 
-COLOR PALETTE:
-- Primary: #B5562F (terracotta)
-- Primary light: #FBEAE0
-- Secondary: #566B47 (sage green)  
-- Secondary light: #EAEFE3
-- Background: #F6F2EA (warm cream)
-- Surface: #FFFFFF
-- Text primary: #262220
-- Text secondary: #6E665E
-- Text muted: #A89F94
-- Border: #E4DCCE
+COLOR PALETTE (source of truth: app/tokens.css — change it there, not here):
+- Seven base colours: ink #262220 (text), paper #F6F2EA (background), surface #FFFFFF,
+  clay #B5562F (terracotta, accent), moss #566B47 (sage green), honey #B98627, sky #3C6B82
+- Everything else derives from them: muted text = ink at 70%, borders = ink at 12% / 20%,
+  light backgrounds = the colour at 10% (honey 14%), --clay-deep = clay mixed with ink
+- Accent text uses --clay-deep (plain terracotta is 4.33:1 on paper)
+- Every text/background pair must reach WCAG AA 4.5:1; tests/tokens.test.js checks it
 
 TYPOGRAPHY:
 - Headings: Fraunces (Google Font) — serif, weights 400 and 500
