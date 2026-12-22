@@ -9,6 +9,11 @@ var trimestres = ['1r Trimestre','2n Trimestre','3r Trimestre'];
 // valor al seu propi codi.
 var NIVELL_APP = 'primaria';
 
+// Mode demo (ruta /demo): dades ficticies de public/quadern-demo.js, sense Supabase ni
+// Anthropic, i res es desa al navegador — en recarregar, la demo torna a l'estat inicial.
+var DEMO = !!window.__QUADERN_DEMO__;
+var demoMemoria = {};
+
 var mesCursos = [
   {curs:'3r A', assigns:['Català','Castellà','Anglès']},
   {curs:'4t B', assigns:['Català','Matemàtiques']}
@@ -512,7 +517,8 @@ function seedDemo(){
 }
 // Amb Supabase configurat, els cursos/alumnes/notes reals es carreguen a anarAPasPostAuth();
 // aquest seed generic nomes cal per al mode sense base de dades (fallback local).
-if(!window.__QUADERN_SUPABASE__) seedDemo();
+if(DEMO) window.__QUADERN_DEMO__.carregar();
+else if(!window.__QUADERN_SUPABASE__) seedDemo();
 
 // ═══════════════ HELPERS ═══════════════
 function ava(al,w,fs){ return '<div class="ava" style="width:'+w+'px;height:'+w+'px;font-size:'+fs+'px;background:var(--'+al.color+'-l);color:var(--'+al.color+');">'+al.ini+'</div>'; }
@@ -556,12 +562,14 @@ function notaMitjana(act,comp,ini){
   return c?Math.round(t/c*10)/10:null;
 }
 function lsGet(key){
+  if(DEMO) return demoMemoria[key]?JSON.parse(demoMemoria[key]):null;
   try{
     var raw=window.localStorage.getItem(key);
     return raw?JSON.parse(raw):null;
   }catch(err){ return null; }
 }
 function lsSet(key,val){
+  if(DEMO){ demoMemoria[key]=JSON.stringify(val); return; }
   try{ window.localStorage.setItem(key, JSON.stringify(val)); }catch(err){}
 }
 function carregarAuth(){
@@ -1088,6 +1096,7 @@ function guardarEdicioPerfilDades(nom){
   if(sb) dbEscriu(dbGuardarPerfil(prof.nom,prof.centre,prof.any),'Error desant el perfil');
 }
 function tancarSessio(){
+  if(DEMO){ window.location.href='/inici'; return; }
   var sb=window.__QUADERN_SUPABASE__;
   var acabar=function(){
     authState={isLogged:false,user:null};
@@ -3240,6 +3249,9 @@ function prepararDadesInforme(){
 // el "numero" de llista (posicio 1,2,3... dins la classe) — mai al.nom. El mapeig
 // numero->nom real es fa nomes en local, en rebre la resposta.
 function generarComentarisIA(d, mode){
+  // La demo mai crida l'API (scripts/generate-demo-comments.mjs activa aquest flag per
+  // generar els comentaris pregenerats amb el pipeline real, una sola vegada).
+  if(DEMO&&!window.__QUADERN_DEMO_GENERADOR__) return Promise.resolve(null);
   // Cada activitat pot tenir el seu propi comentari del professor (no nomes el
   // comentari general de l'alumne) — es envia a la IA, es informacio valuosa
   // que el professor ja ha escrit i que no s'ha de perdre.
@@ -3319,6 +3331,7 @@ var LIMIT_INFORMES_IA_ACTIU=false;
 // uns minuts" — un missatge enganyós, perque reintentar mai ho arreglava.
 var MAX_ALUMNES_INFORME_IA=80;
 function generarComentarisIAAmbLimit(d, mode){
+  if(DEMO&&!window.__QUADERN_DEMO_GENERADOR__) return window.__QUADERN_DEMO__.comentarisIA(d, mode);
   if(d.ordres.length>MAX_ALUMNES_INFORME_IA){
     toast('Aquest curs té '+d.ordres.length+' alumnes — el generador de comentaris amb IA només admet fins a '+MAX_ALUMNES_INFORME_IA+' per informe (revisa que no hagis combinat més d\'una classe). L\'informe es generarà sense comentaris IA.');
     return Promise.resolve(null);
@@ -3346,6 +3359,7 @@ function generarComentarisIAAmbLimit(d, mode){
 // any escolar (o l'avís d'haver arribat al límit).
 function actualitzarLimitInformesUI(){
   var el=document.getElementById('inf-limit-info'); if(!el) return;
+  if(DEMO){ el.textContent='Demo: AI comments are pre-generated for 3r A · 2n Trimestre (short report).'; return; }
   if(window.__QUADERN_DEV_MODE__){ el.textContent='Mode desenvolupament: límit d\'informes IA desactivat.'; return; }
   if(!LIMIT_INFORMES_IA_ACTIU){ el.textContent='Límit d\'informes IA desactivat temporalment.'; return; }
   dbComptarInformesGenerats().then(function(count){
@@ -3478,6 +3492,7 @@ function ambBotoCarregant(btnId, textCarregant, fn){
 }
 
 function generarInforme(mode){
+  if(DEMO&&mode==='llarg'){ toast('The demo includes pre-generated short reports only. Use "Curt".'); return; }
   var dades=prepararDadesInforme(); if(!dades) return;
   var btnId=mode==='llarg'?'inf-gen-llarg-btn':'inf-gen-curt-btn';
   ambBotoCarregant(btnId,'Generant comentaris IA…',function(){
@@ -3643,6 +3658,7 @@ function eliminarActivitatConfirmat(){
 // ═══════════════ INIT ═══════════════
 initGate();
 escoltarCanvisAuthSupabase();
+if(DEMO) authState={isLogged:true,user:{id:'demo',email:'',nom:prof.nom}};
 carregarAuth().then(function(){
   carregarPerfil();
   carregarDades();
