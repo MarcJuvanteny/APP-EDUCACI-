@@ -1,66 +1,60 @@
-# Demo account: setup and safeguards
+# Demo mode: SeJus in the browser, no account
 
-A public login, `demo@sejusedu.com`, that opens SeJus already filled with a fictional class, so a recruiter can generate a report in two clicks without signing up.
+Anyone can try SeJus at **sejusedu.com/demo**, from the **Try the demo** button on the login screen. No email, no password, nothing to set up. A banner stays on top: *"Demo with sample data. AI reports are pre-generated."*
 
-## Isolation: the demo never touches real data
+It runs entirely in the visitor's browser. There's no demo database, no demo account and no demo API key, so there's nothing to reset, rotate or pay for.
 
-SeJus holds data about minors, so the demo **doesn't share a database with production**. It runs as its own deployment on its own Supabase project:
+## What it guarantees
 
-| | Production | Demo |
+| Requirement | How it's done | Where |
 |---|---|---|
-| URL | sejusedu.com | demo.sejusedu.com |
-| Supabase project | the current one | a **new, separate** project |
-| Who's in it | real teachers and students | only `demo@sejusedu.com` and 12 fictional students |
-| Sign-ups | with an invite code | **off** |
-| Anthropic key | the current one | its own key, in a workspace with a **monthly spend limit** |
+| No connection to Supabase | The page never creates a Supabase client, not even to read a session already in the browser. The planning calendar, which is a separate page inside an iframe, has its own demo variant that doesn't create one either | `app/_components/quadern-prototype.jsx`, `app/demo/programacio/page.jsx` |
+| No calls to Anthropic | Generating a report reads `/demo/comentaris-ia.json` instead of calling `/api/generar-comentaris`. The demo has no key, and the route refuses requests without a login anyway | `public/quadern-demo.js`, `public/quadern.js` |
+| Realistic fictional data | One class, 12 invented students, grades by competency for two terms, teacher observations | `public/quadern-demo.js` |
+| Changes stay in the visitor's browser and vanish on reload | The data lives in memory only. `localStorage` is never written, so a reload restores the initial state | `public/quadern.js` (`lsGet`/`lsSet`) |
+| No sign-in | The demo starts already "logged in" as a fictional teacher. "Exit demo" and "Tancar sessió" return to the real login | `public/quadern.js` |
+| Visible notice | Fixed banner above the app | `app/_components/quadern-prototype.jsx` |
+| Isolated from real data | Nothing in the demo can reach the real database. A real teacher logged in elsewhere in the same browser sees none of their own data in the demo | tested below |
 
-A bug in RLS, the app or the demo code can't expose a real student, because no real student exists in that database. Several things keep each side in its lane:
-- The seed script uses its own variable names (`DEMO_SUPABASE_URL`, not the app's).
-- Before writing anything, it checks for a function that only exists in the demo project, and refuses if it doesn't find it.
-- The demo-only SQL lives in its own file, `supabase/demo/setup.sql`, and never goes to production.
+## What's in it
 
-## Safeguards (in the code)
+- **Teacher:** Anna Demo, Escola Demo, 2025-2026. **Class:** 3r A, with 12 invented students. Their names and order match the sample files in `public/demo-informe/`.
+- **Subjects:** Català, Medi, Anglès. 1r Trimestre has one activity per competency and 2n Trimestre has two, every criterion graded 1–10. The grades are fixed (seeded), so every visit shows the same class.
+- **Students with a story**, which the comments pick up: nº 6 improves clearly; nº 4 drops a little and two subjects note the same behaviour; nº 3 and nº 12 are strong. Each student has 3 strong and 3 weak competencies built into their grades.
 
-| Risk | Safeguard | Where |
-|---|---|---|
-| Someone burns the API budget | **5 AI reports a day** for the demo account, counted in Postgres, so it holds across server restarts and parallel instances. The demo account can't read or delete its counter. If the counter can't be checked, generation is refused | `supabase/demo/setup.sql`, `app/lib/demo.js`, `route.js` |
-| Huge classes multiply the cost | **15 students** at most per demo report | `route.js` |
-| Anything slips past the code | Hard monthly spend limit on the demo's Anthropic workspace | Anthropic Console |
-| A visitor changes the password or the email and locks everyone out | **Blocked in the database**: a trigger on `auth.users` rejects any password or email change for the demo account, including direct calls to the Auth API. The app also hides the option and explains why | `setup.sql`, `quadern.js` |
-| The account is used to send emails | The app itself sends no email; only Supabase Auth does (confirmation and recovery). In the demo project, a **Send Email hook that drops every email**. The app also doesn't offer "forgot password" for the demo email | `setup.sql` + dashboard, `quadern.js` |
-| Visitors leave a mess | **Nightly reset** at 03:00 UTC restores the same class | `.github/workflows/reset-demo.yml` |
+## The AI comments
 
-Cost ceiling, at Haiku 4.5 prices ($1 / $5 per million tokens): a demo report makes at most 16 calls (15 students + the class). The worst case, long mode at its maximum output of about $0.01 per call, comes to under $0.20 per report and **under $1 a day** at 5 reports. A short report costs a few cents.
+The report for **3r A · 2n Trimestre** (short mode) shows 12 student comments and one for the class, read from `public/demo/comentaris-ia.json`.
 
-## What's in it (all fictional)
+- Any other combination (another term, long mode, extra subjects) says clearly that the comments are only pre-generated for that one report, and builds the report without them.
+- The comments don't change if the visitor edits grades, since nothing is generated live.
+- **Who wrote them.** The comments currently in the file were **written by Claude following SeJus's report prompt**, and checked against the demo grades: a test confirms every student's strongest and weakest competencies match what their comment says. They were **not** produced by the app's own pipeline (Claude Haiku 4.5), because no API key was available when I built the demo. The file says so (`"font": "escrits-seguint-el-prompt"`).
+- **To replace them with real output from SeJus's pipeline** (recommended before presenting the demo as evidence of the model's output quality):
+  ```bash
+  # terminal 1: app without Supabase variables, with your key
+  ANTHROPIC_API_KEY=... npm run dev
+  # terminal 2
+  node scripts/generate-demo-comments.mjs
+  ```
+  The script builds the report data and the anonymised payload with the real code from `quadern.js`, calls `/api/generar-comentaris`, and rewrites the JSON. `--dry-run` skips the API call and checks that the payload contains no student name. One run costs about 13 calls to Haiku 4.5: a few cents.
 
-Teacher **Anna Demo**, Escola Demo, 2025-2026. Class **3r A** with the 12 students from the sample files already in the repo, in the same order. Subjects: Català, Medi, Anglès, for the 1r and 2n Trimestre: 58 activities, every criterion graded. Some students have a story the report should pick up:
-- Nº 6 improves clearly.
-- Nº 4 drops a little, and two subjects note the same behaviour.
-- Nº 3 and nº 12 are strong.
+## Checked
 
-Maths and PE come from "other teachers" through the two JSON files in `public/demo-informe/`.
+- **Tests** (`tests/demo-mode.test.js`): the payload has no student names; comments exist for all 12 students and match the grades; grades are realistic (no flat 10s); generating a report makes no API call and pairs comments by list number; nothing is written to `localStorage`; the planning calendar creates no Supabase client; extra subjects fall back to "no comments".
+- **In a real browser** (headless Chromium against the dev server with a deliberately fake Supabase address, and a fake logged-in teacher planted in the same browser): the whole session made no request to Supabase, to Anthropic or to `/api/`. Only the page, its scripts and `/demo/comentaris-ia.json`. An edited grade was back to its original value after a reload, and the report opened with the class comment and the 12 student comments.
+- `npm test`, `next build` and lint pass.
 
-## Setup (once, about 30 minutes)
+## What it replaces
 
-1. **Supabase.** Create a new project, `sejus-demo`. In the SQL editor, run `supabase/schema.sql`, then `supabase/migrations/` in date order.
-2. **Demo user.** Authentication → Users → Add user → `demo@sejusedu.com`, a password, Auto Confirm.
-3. **Safeguards.** Run `supabase/demo/setup.sql`.
-4. **Auth settings.** Authentication → Sign In / Providers: turn off "Allow new users to sign up". Authentication → Hooks → Send Email hook → Postgres → `public.hook_no_enviar_correus`.
-5. **Anthropic.** In the Console, create a `sejus-demo` workspace with a monthly spend limit (for example $10) and an API key in it.
-6. **Vercel.** Create a second project from the same repo, with the domain `demo.sejusedu.com` and the demo project's `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `ANTHROPIC_API_KEY`.
-7. **First seed**, from the repo root:
-   ```bash
-   node scripts/seed-demo.mjs --dry-run      # builds everything, writes nothing
-   DEMO_SUPABASE_URL=... DEMO_SUPABASE_ANON_KEY=... DEMO_PASSWORD=... node scripts/seed-demo.mjs
-   ```
-8. **GitHub secrets** for the nightly reset: `DEMO_SUPABASE_URL`, `DEMO_SUPABASE_ANON_KEY`, `DEMO_PASSWORD`.
-9. **Calendar** by hand: 4–5 sessions in Programació. The seed skips it because I haven't confirmed how the weekly slots are encoded.
-10. **Sample PDF.** Generate one report, Print → Save as PDF, and link it next to the login for anyone who won't click. Reports aren't stored in the database.
+The earlier plan used a separate Supabase project, a locked demo user, a daily AI quota, a no-email hook, a seed script and a nightly GitHub Action. None of it was needed once the demo moved into the browser, so it has been removed: `supabase/demo/setup.sql`, `scripts/seed-demo.mjs`, `.github/workflows/reset-demo.yml`, `app/lib/demo.js` and the demo-limits test. **No GitHub secrets, Supabase project, Vercel project or Anthropic workspace are needed**, and the pull request can merge without any setup.
 
-## Before publishing the login, check
+## Files
 
-- Log in and change the password in Editar perfil: the option shouldn't be there. Then try `supabase.auth.updateUser({ password })` from the console: it should fail.
-- "Forgot password?" with the demo email: no email arrives.
-- Generate 6 reports: the 6th gets the "5 a day" message.
-- In the Supabase dashboard, `demo_generacions_ia` gains one row per report.
+| File | What it does |
+|---|---|
+| `app/demo/page.jsx` | The `/demo` route |
+| `app/demo/programacio/page.jsx` | Planning calendar for the demo, without a database |
+| `public/quadern-demo.js` | Demo data and the pre-generated comments loader. Loaded only on `/demo`, before `quadern.js` |
+| `public/demo/comentaris-ia.json` | The pre-generated comments |
+| `scripts/generate-demo-comments.mjs` | Regenerates that file with the production pipeline |
+| `tests/demo-mode.test.js` | Tests |

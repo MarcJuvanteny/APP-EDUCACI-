@@ -253,8 +253,10 @@ function getWeekNum(d) {
   return Math.ceil(((d - jan1) / 86400000 + jan1.getDay() + 1) / 7);
 }
 
-export default function WeeklyCalendar() {
-  const [supabase] = useState(() => createSupabaseClient());
+// demo: true a /demo/programacio. Cap client de Supabase (ni tan sols per llegir una sessio
+// existent al navegador): el calendari treballa nomes amb EVENTS_INICIALS, en memoria.
+export default function WeeklyCalendar({ demo = false }) {
+  const [supabase] = useState(() => (demo ? null : createSupabaseClient()));
   const [professorId, setProfessorId] = useState(null);
   const [offset, setOffset] = useState(0);
   const [events, setEvents] = useState(EVENTS_INICIALS);

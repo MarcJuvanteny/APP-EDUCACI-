@@ -12,7 +12,7 @@ SeJus is a gradebook for primary teachers that drafts each student's report comm
 
 Used by **30+ teachers** in three schools · 🔗 **[sejusedu.com](https://sejusedu.com)**
 
-**Try it:** [demo.sejusedu.com](https://demo.sejusedu.com) · `demo@sejusedu.com` / `[password]` · [Sample report (PDF)]
+**Try it, no sign-up:** [sejusedu.com/demo](https://sejusedu.com/demo) (sample data, nothing is saved) · [Sample report (PDF)]
 
 ## Features
 
@@ -53,9 +53,9 @@ comments[4] → "Marc Roca"            ◀──  { comentaris: { "4": "…" } }
 | Indexes on the columns that queries and RLS policies filter by | Without them, each read scans every teacher's rows |
 | Migrations as dated, idempotent SQL files | Clear history of what's applied to production |
 
-## Demo account
+## Demo
 
-The public demo runs as a separate deployment on its **own Supabase project**, so no real teacher or student data ever sits next to it. The demo account is limited to 5 AI reports a day and 15 students per report, counted in Postgres, and Claude is never called without counting first. Its password and email can't be changed (a trigger on `auth.users`), the demo project sends no email, and a GitHub Action resets it every night. Details: [docs/portfolio/2-demo-account.md](docs/portfolio/2-demo-account.md).
+The demo runs entirely in your browser, with a fictional class of 12 students and grades by competency. It has **no connection to the database and makes no calls to Claude**: the AI comments in the report are pre-generated, which the banner says. Anything you change stays in memory and disappears when you reload. Because it shares nothing with the real app, it can't touch real teacher or student data. Details and how it was checked: [docs/portfolio/2-demo-account.md](docs/portfolio/2-demo-account.md).
 
 ## Stack
 
@@ -78,13 +78,13 @@ app/
   programacio/              Weekly planning calendar
   nova-activitat/           Create assessment activities
   configuracio/             Settings
+  demo/                     Browser-only demo (/demo)
   lib/                      Supabase clients, rate limiting
-public/                     Gradebook UI (quadern.html / .js / .css), sample report files
+public/                     Gradebook UI (quadern.html / .js / .css), demo data and sample report files
 supabase/
   schema.sql                Base schema and RLS policies
   migrations/               Dated, idempotent migrations
-  demo/setup.sql            Demo project only: AI quota, credential lock, no-email hook
-scripts/                    Supabase backup, demo-account seed
+scripts/                    Supabase backup, regenerate the demo's AI comments
 tests/                      Vitest suite
 ```
 
@@ -114,7 +114,7 @@ npm run lint
 npm run build
 ```
 
-Optional, a filled-in demo on a separate Supabase project: see [docs/portfolio/2-demo-account.md](docs/portfolio/2-demo-account.md).
+The demo needs no setup: it's served at `/demo` by `npm run dev`. To regenerate its pre-generated AI comments with your own key, see [docs/portfolio/2-demo-account.md](docs/portfolio/2-demo-account.md#the-ai-comments).
 
 ## Privacy
 
