@@ -1,0 +1,44 @@
+/*
+ * SeJus design tokens: the single source for colour, typography, radius and
+ * shadow. Loaded once by app/layout.jsx for every page, and by Storybook.
+ * public/quadern.css and the planning calendar read these variables; they do
+ * not define colours of their own.
+ */
+:root {
+  /* ── Colour ── */
+  --ink: #262220;
+  --ink2: #6E665E;
+  --ink3: #A89F94;
+  --paper: #F6F2EA;
+  --surface: #FFFFFF;
+  --line: #E4DCCE;
+  --line2: #D6CCB9;
+  --clay: #B5562F;
+  --clay-l: #FBEAE0;
+  --moss: #566B47;
+  --moss-l: #EAEFE3;
+  --honey: #B98627;
+  --honey-l: #FBF1DE;
+  --plum: #6B4A6E;
+  --plum-l: #F1E8F1;
+  --sky: #3C6B82;
+  --sky-l: #E6EFF2;
+  --brun: #6B4C2A;
+  --brun-l: #F2EAE0;
+
+  /* ── Typography ── */
+  --font-heading: 'Fraunces', serif;
+  --font-body: 'Karla', sans-serif;
+
+  /* ── Radius ── */
+  --r: 8px;
+  --rl: 14px;
+  --rxl: 20px;
+
+  /* ── Shadow ── */
+  --shadow-dropdown: 0 6px 18px rgba(0,0,0,.1);
+  --shadow-sticky: 2px 0 4px rgba(0,0,0,.04);
+  --shadow-popup: 0 20px 60px rgba(38,34,32,.2);
+  --shadow-tab: 0 1px 3px rgba(38,34,32,.08);
+  --overlay: rgba(38,34,32,.4);
+}

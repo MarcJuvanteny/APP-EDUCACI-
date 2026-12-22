@@ -1,4 +1,5 @@
 // The real stylesheet the app injects at runtime — imported, never copied.
+import '../app/tokens.css';
 import '../public/quadern.css';
 import './preview.css';
 import theme from './theme';
