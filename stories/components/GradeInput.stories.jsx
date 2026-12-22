@@ -20,18 +20,13 @@ export default {
 };
 
 export const Bands = {
-  parameters: {
-    // Known contrast failures, pending the palette decision:
-    // grade 4 (honey on honey-l) is 2.88:1, grade < 4 (clay on clay-l) is 4.14:1.
-    a11y: { test: 'todo' },
-    ...source(BANDS.map(([, b, v]) => cell(b, v))),
-  },
+  parameters: source(BANDS.map(([, b, v]) => cell(b, v))),
   render: () => (
     <div className="sj-grid" style={{ gridTemplateColumns: 'repeat(5, max-content)', gap: '8px 28px' }}>
       {BANDS.map(([l]) => <Label key={l}>{l}</Label>)}
       {BANDS.map(([l, b, v]) => <Html key={l} html={cell(b, v)} />)}
       {BANDS.map(([l, , , note]) => (
-        <span key={l} style={{ fontSize: 12, color: 'var(--ink2)' }}>{note}</span>
+        <span key={l} style={{ fontSize: 12, color: 'var(--text-muted)' }}>{note}</span>
       ))}
     </div>
   ),

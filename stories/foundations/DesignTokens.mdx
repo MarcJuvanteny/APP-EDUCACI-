@@ -1,0 +1,54 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { BaseColours, DerivedColours, Aliases, TypeRadiusShadow, ContrastTable } from './DesignTokens';
+
+<Meta title="Foundations/Design tokens" />
+
+# Design tokens
+
+<p className="sj-lede">Every colour, font, radius and shadow in SeJus lives in one file, <code>app/tokens.css</code>. This page reads that file each time Storybook builds, so what you see here is what the app uses.</p>
+
+## Colour
+
+Seven base colours. Everything else is one of them with opacity, or mixed with ink, so a tint can
+never drift into a new beige.
+
+<BaseColours />
+
+<div className="sj-cols" style={{ marginTop: 18 }}>
+<div>
+
+### Derived
+
+<DerivedColours />
+
+</div>
+<div>
+
+### Older names
+
+`quadern.css` and `quadern.js` still use these names. They are aliases now, each pointing to a
+token above.
+
+<Aliases />
+
+### How to use them
+
+- Text is `--ink`; secondary text is `--text-muted`.
+- Accent text is `--clay-deep`, never plain `--clay`: plain terracotta is 4.33:1 on paper.
+- A light background is the colour's `-l` tint. If its own colour can't reach 4.5:1 on that tint,
+  the text is `--ink` and the colour moves to the border.
+- Borders are `--border`; use `--border-strong` only where `--border` would vanish.
+
+</div>
+</div>
+
+## Type, radius and shadow
+
+<TypeRadiusShadow />
+
+## Contrast
+
+Every text and background pair the app uses, measured with the WCAG 2 formula. `tests/tokens.test.js`
+runs the same list and fails the build if any pair drops below 4.5:1.
+
+<ContrastTable />
