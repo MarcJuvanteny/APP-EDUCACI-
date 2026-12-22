@@ -1,0 +1,72 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './Button.stories';
+
+<Meta of={Stories} />
+
+# Button
+
+<p className="sj-lede">The one button in SeJus, in four looks. Every action in the app, from logging in to deleting a class, is a `.btn`.</p>
+
+<Canvas of={Stories.Variants} />
+
+<div className="sj-cols">
+<div>
+
+## When to use which
+
+| Variant | Classes | Use it for | In the app |
+|---|---|---|---|
+| Default | `btn` | Secondary actions next to a primary one | "Crear compte", "Cancel·lar" in delete dialogs |
+| Primary | `btn btn-clay` | The one action that moves the teacher forward | "Entrar →", "+ Nou curs" |
+| Ghost | `btn btn-ghost` | Cancel and close, so they don't compete | "Cancel·lar" in every dialog |
+| Danger | `btn btn-danger` | Anything that deletes data | "Eliminar curs", "Tancar sessió" |
+
+Add `btn-sm` for toolbars and rows of cards. The app uses it with Default, Primary and Danger,
+never with Ghost.
+
+</div>
+<div>
+
+## Class API
+
+| Class | Effect |
+|---|---|
+| `.btn` | Base: 36px min height, 8px radius, thin `--line` border, white fill |
+| `.btn-clay` | Terracotta fill, white text; darkens on hover |
+| `.btn-ghost` | No border, no fill until hover |
+| `.btn-danger` | Terracotta text, pale terracotta border |
+| `.btn-sm` | 30px min height, tighter padding, 12px text |
+
+On screens under 768px, both sizes grow (13px text, 34px small) for easier tapping.
+
+</div>
+</div>
+
+## States
+
+<Canvas of={Stories.States} />
+
+<div className="sj-cols">
+<div>
+
+### Accessibility
+
+- Use a real `<button type="button">`, never a clickable `<div>`, so it works with the keyboard.
+- **Focus has no custom style.** `quadern.css` has no focus rule for `.btn`, so keyboard users get
+  the browser's default ring. It can't be forced in a static preview: click inside the canvas and
+  press Tab to see it. It is visible, but not on-brand.
+- **Disabled has no custom style either.** When deleting a class, "Sí, eliminar" stays disabled
+  until the teacher types the class name, but it looks the same as an enabled button. Always pair a
+  disabled button with text that says what to do (the app does: "Per confirmar, escriu el nom del curs").
+
+</div>
+<div>
+
+### Where it lives
+
+- `public/quadern.css`: `.btn` and its modifiers
+- `public/quadern.html`, `public/quadern.js`: about 80 buttons in total
+- `app/_components/weekly-calendar.jsx` uses a separate `.btn` defined in `programacio-calendari.css`
+
+</div>
+</div>

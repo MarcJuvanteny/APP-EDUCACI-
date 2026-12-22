@@ -1,0 +1,45 @@
+/*
+ * Storybook-only harness. Not loaded by the app.
+ *
+ * public/quadern.css locks the page (body{height:100%;overflow:hidden;display:flex})
+ * because the app scrolls inside .main. Inside Storybook that would stop docs
+ * pages from scrolling, so the frame gets normal document flow back. Nothing
+ * here restyles a component.
+ */
+html, body { height: auto; }
+body { display: block; overflow: auto; }
+
+/* ── Docs pages: brand typography, wider reading width ── */
+.sbdocs-wrapper { padding: 32px 40px 64px !important; }
+.sbdocs-content { max-width: 1240px !important; }
+.sbdocs h1, .sbdocs h2, .sbdocs h3 {
+  font-family: 'Fraunces', serif !important;
+  font-weight: 500 !important;
+  color: #262220 !important;
+  letter-spacing: -0.01em;
+}
+.sbdocs h1 { font-size: 34px !important; margin-bottom: 8px !important; }
+.sbdocs h2 { font-size: 22px !important; border-bottom: 1px solid #E4DCCE !important; padding-bottom: 6px !important; margin-top: 32px !important; }
+.sbdocs h3 { font-size: 17px !important; margin-top: 22px !important; }
+.sbdocs p, .sbdocs li, .sbdocs td, .sbdocs th { font-family: 'Karla', sans-serif !important; font-size: 14.5px !important; line-height: 1.6 !important; }
+.sbdocs a { color: #B5562F !important; }
+.sbdocs code { font-size: 12.5px !important; }
+
+/* Compact multi-column doc tables */
+.sbdocs table { width: 100%; border-collapse: collapse; }
+.sbdocs table th { text-align: left; font-size: 12px !important; letter-spacing: .04em; text-transform: uppercase; color: #6E665E; }
+.sbdocs table td, .sbdocs table th { padding: 6px 10px !important; border-color: #E4DCCE !important; vertical-align: top; line-height: 1.45 !important; font-size: 13.5px !important; }
+.sbdocs table tr { background: #fff !important; }
+
+/* Two-column layout helper for doc pages */
+.sj-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 1100px) { .sj-cols { grid-template-columns: 1fr; } }
+.sj-lede { font-size: 16.5px !important; color: #6E665E !important; max-width: 820px; }
+.sj-note { border-left: 3px solid #B5562F; background: #fff; border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; }
+.sj-note p { margin: 0 !important; }
+
+/* ── Story canvases: specimen layout ── */
+.sj-grid { display: grid; gap: 10px 18px; align-items: center; }
+.sj-label { font-family: 'Karla', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #6E665E; }
+.sj-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sj-stack { display: flex; flex-direction: column; gap: 18px; }

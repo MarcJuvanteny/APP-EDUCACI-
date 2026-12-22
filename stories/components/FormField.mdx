@@ -1,0 +1,54 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './FormField.stories';
+
+<Meta of={Stories} />
+
+# Form field
+
+<p className="sj-lede">A label on top, a field underneath. The same three classes build every form in SeJus: sign-up, profile, new activity and report settings.</p>
+
+<Canvas of={Stories.Fields} />
+
+<div className="sj-cols">
+<div>
+
+## Class API
+
+| Class | On | Effect |
+|---|---|---|
+| `.fg` | wrapper `<div>` | 12px gap below each field |
+| `.flbl` | `<label>` | 12px semibold, secondary text colour |
+| `.input` | `<input>`, `<select>`, `<textarea>` | Full width, 8px radius, thin border; terracotta border on focus |
+
+`select.input` drops the native arrow styling; `textarea.input` resizes vertically only.
+
+</div>
+<div>
+
+## Where it lives
+
+- Sign-up and login (`#g-login`, `#g-register` in `quadern.html`)
+- Report generator: class and term pickers
+- The "Comentari de l'alumne" dialog (`#pop-miss`)
+- The planning calendar's "Nou event" dialog uses the same class names
+  from its own stylesheet
+
+</div>
+</div>
+
+## States
+
+<Canvas of={Stories.States} />
+
+### Accessibility
+
+<div className="sj-note">
+
+**Known gap in the app:** its `.flbl` labels aren't linked to their fields (no `for`/`id`), so a
+screen reader announces the field without its name. The examples here link them with `for`/`id`,
+which is how the app should do it. Linking them doesn't change how anything looks.
+
+</div>
+
+- Placeholders are examples (`nom@centre.cat`), never the only label.
+- Focus is shown only by the border turning terracotta; there is no outline.

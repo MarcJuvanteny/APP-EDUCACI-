@@ -1,0 +1,58 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as Stories from './GradeInput.stories';
+
+<Meta of={Stories} />
+
+# Grade input
+
+<p className="sj-lede">The small box in every gradebook cell. The teacher types a grade from 0 to 10 and the box takes on the colour of its band, so a class's weak spots stand out without reading a single number.</p>
+
+<Canvas of={Stories.Bands} />
+
+<div className="sj-cols">
+<div>
+
+## Class API
+
+| Class | When | Look |
+|---|---|---|
+| `.nota-input` | Always | 50×28px, centred bold number, cream fill |
+| `.na` | grade ≥ 7 | Green on pale green |
+| `.nb` | 5 – 6.9 | Blue on pale blue |
+| `.nc` | 4 – 4.9 | Honey on pale honey |
+| `.nd` | below 4 | Terracotta on pale terracotta |
+
+The band is set by `notaClass()` in `quadern.js` every time the value changes. Note that the class
+names are positional (`na`→`nd`), **not** the curriculum acronyms: `.na` means *≥ 7*, not
+*No assolit*.
+
+</div>
+<div>
+
+## Where it lives
+
+- Grading grid of a test, one per student × criterion (`openProvaGraella()` in `quadern.js`)
+- Grading grid of an activity inside a competency (`openGraella()`)
+
+On screens under 768px it grows to 46×32px with 14px text.
+
+</div>
+</div>
+
+## Focus
+
+<Canvas of={Stories.Focus} />
+
+### Accessibility
+
+<div className="sj-note">
+
+**Contrast to fix:** two bands fall below WCAG AA (4.5:1) for this text size: grade 4 is **2.88:1**
+and grade below 4 is **4.14:1**. These stories are marked as known failures until the new palette is
+agreed.
+
+</div>
+
+- Colour is never the only signal: the number is always shown.
+- In the app the cell has no label; the gradebook row and column give it context visually only.
+  The examples add an `aria-label` (`"Grade, student 4"`), which is what the app should do.
