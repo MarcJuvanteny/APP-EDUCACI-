@@ -22,7 +22,7 @@ const preview = {
     },
     options: {
       storySort: {
-        order: ['Foundations', ['Introduction', 'Design tokens'], 'Components'],
+        order: ['Foundations', ['Introduction', 'Design tokens', 'Colour audit'], 'Components'],
       },
     },
   },
