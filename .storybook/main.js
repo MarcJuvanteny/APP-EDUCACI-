@@ -9,7 +9,10 @@ const config = {
     '@storybook/addon-a11y',
     'storybook-addon-pseudo-states',
   ],
-  core: { disableTelemetry: true },
+  core: { disableTelemetry: true, disableWhatsNewNotifications: true },
+  // Storybook's own "Get started" onboarding checklist (sidebar and menu).
+  // It's a tutorial for new Storybook users, not part of this library.
+  features: { sidebarOnboardingChecklist: false, menuOnboardingChecklist: false },
   async viteFinal(viteConfig) {
     const { default: react } = await import('@vitejs/plugin-react');
     viteConfig.plugins = [...(viteConfig.plugins || []), react()];
