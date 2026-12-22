@@ -6,11 +6,15 @@ import quadernJs from '../../public/quadern.js?raw';
 import calendarCss from '../../app/programacio/programacio-calendari.css?raw';
 import calendarJsx from '../../app/_components/weekly-calendar.jsx?raw';
 
+import { norm, contrast, cluster, deltaE } from './colour-utils';
+import { targets, roleOf, BASE, flat, DERIVED } from './palette-proposal';
+
+// Every source file under app/ except the server API (no UI there).
+const appFiles = Object.entries(
+  import.meta.glob(['../../app/**/*.{css,js,jsx}', '!../../app/api/**'], { query: '?raw', import: 'default', eager: true }),
+);
+
 const HEX = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g;
-const norm = (h) => {
-  const u = h.toUpperCase();
-  return u.length === 4 ? '#' + u[1] + u[1] + u[2] + u[2] + u[3] + u[3] : u;
-};
 
 function rootVars(css) {
   const root = css.match(/:root\s*\{([^}]*)\}/);
@@ -20,14 +24,24 @@ function rootVars(css) {
 
 const count = (src, needle) => src.split(needle).length - 1;
 
-function lum(hex) {
-  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-}
-export function contrast(a, b) {
-  const [x, y] = [lum(norm(a)), lum(norm(b))];
-  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+/**
+ * Every colour in the app with its real number of uses: a colour defined as a
+ * variable counts each var(--x) use in the files that see that :root; a
+ * literal hex counts once per occurrence.
+ */
+function allColours() {
+  const uses = {};
+  const add = (hex, n) => { uses[norm(hex)] = (uses[norm(hex)] || 0) + n; };
+  const gradebook = [quadernCss, quadernHtml, quadernJs];
+  const sources = [['quadern.css', quadernCss, gradebook], ['quadern.html', quadernHtml, gradebook], ['quadern.js', quadernJs, gradebook],
+    ...appFiles.map(([p, src]) => [p, src, [src, ...(p.endsWith('programacio-calendari.css') ? [calendarJsx] : [])]])];
+  for (const [, src, scope] of sources) {
+    for (const v of rootVars(src).filter((x) => /^#[0-9a-f]{3,6}$/i.test(x.value))) {
+      add(v.value, scope.reduce((s, f) => s + count(f, `var(--${v.name})`), 0));
+    }
+    for (const m of src.replace(/:root\s*\{[^}]*\}/, '').match(HEX) || []) add(m, 1);
+  }
+  return Object.entries(uses).map(([hex, n]) => ({ hex, uses: n }));
 }
 
 const Swatch = ({ hex }) => (
@@ -129,5 +143,57 @@ export function ContrastTable() {
         })}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * Groups of colours that look almost the same (OKLab distance below
+ * `threshold` for every pair in the group), with the proposal colour each
+ * group would move to (nearest match by OKLab distance).
+ */
+export function SimilarColours({ threshold = 0.06 }) {
+  const items = allColours();
+  const groups = cluster(items, threshold);
+  const tg = targets();
+  const total = items.reduce((s, c) => s + c.uses, 0);
+  return (
+    <div>
+      <p style={{ margin: '0 0 10px', fontSize: 13.5, color: '#6E665E' }}>
+        <strong style={{ color: '#262220' }}>{items.length}</strong> distinct colours across the app,
+        used <strong style={{ color: '#262220' }}>{total}</strong> times, fall into{' '}
+        <strong style={{ color: '#B5562F' }}>{groups.length}</strong> groups of near-identical colours.
+      </p>
+      <table style={{ borderCollapse: 'collapse', width: '100%' }}>
+        <thead><tr>
+          <th style={th}>Uses</th><th style={th}>Colours in the group (most used first)</th><th style={th}>Would become</th>
+        </tr></thead>
+        <tbody>
+          {groups.map((g) => {
+            const nearest = (hex) => tg.reduce((best, x) => (deltaE(hex, x.hex) < deltaE(hex, best.hex) ? x : best)).name;
+            const roles = [...new Set(g.map((c) => roleOf(c.hex, nearest)))];
+            const swatchOf = (r) => BASE[r] || (DERIVED.some((d) => d[0] === r) ? flat(r) : '#fff');
+            return (
+              <tr key={g[0].hex}>
+                <td style={{ ...td, fontWeight: 700, width: 50 }}>{g.reduce((s, c) => s + c.uses, 0)}</td>
+                <td style={td}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 10px' }}>
+                    {g.map((c) => (
+                      <span key={c.hex} title={'→ ' + roleOf(c.hex, nearest)} style={{ display: 'inline-flex', gap: 5, alignItems: 'center', fontSize: 11.5 }}>
+                        <Swatch hex={c.hex} /><code style={{ fontSize: 11 }}>{c.hex}</code><span style={{ color: '#6E665E' }}>×{c.uses}</span>
+                      </span>
+                    ))}
+                  </div>
+                </td>
+                <td style={{ ...td, whiteSpace: 'nowrap' }}>
+                  {roles.map((r) => (
+                    <div key={r} style={{ display: 'flex', gap: 6, alignItems: 'center', margin: '2px 0' }}><Swatch hex={swatchOf(r)} /><code>{r}</code></div>
+                  ))}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -1,0 +1,28 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { ProposedPalette, SideBySide } from './PaletteProposal';
+
+<Meta title="Foundations/Palette proposal" />
+
+# Palette proposal
+
+<p className="sj-lede">A proposal, not applied to the app. Six base colours; every lighter version and every border is one of them with opacity, so there are no near-duplicates left to drift apart.</p>
+
+<ProposedPalette />
+
+## Today vs proposed
+
+The same markup the app uses, rendered twice. The left column uses today's colours; the right one
+applies the proposal on top of the real `quadern.css`.
+
+<SideBySide />
+
+## What changes, and why
+
+- **Muted text gets darker.** `--ink3` (2.3–2.6:1) fails WCAG on every background; one muted text
+  colour at 70% ink passes on white and on paper.
+- **Grades keep four bands with three colours.** 5–6.9 becomes a lighter green instead of blue.
+  Honey and terracotta text can't reach 4.5:1 on their own tints, so the grade number turns ink
+  and the band shows in the fill and the border.
+- **Blue, plum and brown go.** Blue is only the 5–6.9 band and one avatar; plum is one avatar;
+  brown is only the Programació tab. Avatars rotate through three colours instead of five.
+- **Primary hover** is terracotta mixed with ink, not a seventh hex.

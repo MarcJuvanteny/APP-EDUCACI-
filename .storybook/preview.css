@@ -21,15 +21,15 @@ body { display: block; overflow: auto; }
 .sbdocs h1 { font-size: 34px !important; margin-bottom: 8px !important; }
 .sbdocs h2 { font-size: 22px !important; border-bottom: 1px solid #E4DCCE !important; padding-bottom: 6px !important; margin-top: 32px !important; }
 .sbdocs h3 { font-size: 17px !important; margin-top: 22px !important; }
-.sbdocs p, .sbdocs li, .sbdocs td, .sbdocs th { font-family: 'Karla', sans-serif !important; font-size: 14.5px !important; line-height: 1.6 !important; }
+.sbdocs p, .sbdocs li, .sbdocs table:not(.tbl) td, .sbdocs table:not(.tbl) th { font-family: 'Karla', sans-serif !important; font-size: 14.5px !important; line-height: 1.6 !important; }
 .sbdocs a { color: #B5562F !important; }
 .sbdocs code { font-size: 12.5px !important; }
 
 /* Compact multi-column doc tables */
-.sbdocs table { width: 100%; border-collapse: collapse; }
-.sbdocs table th { text-align: left; font-size: 12px !important; letter-spacing: .04em; text-transform: uppercase; color: #6E665E; }
-.sbdocs table td, .sbdocs table th { padding: 6px 10px !important; border-color: #E4DCCE !important; vertical-align: top; line-height: 1.45 !important; font-size: 13.5px !important; }
-.sbdocs table tr { background: #fff !important; }
+.sbdocs table:not(.tbl) { width: 100%; border-collapse: collapse; }
+.sbdocs table:not(.tbl) th { text-align: left; font-size: 12px !important; letter-spacing: .04em; text-transform: uppercase; color: #6E665E; }
+.sbdocs table:not(.tbl) td, .sbdocs table:not(.tbl) th { padding: 6px 10px !important; border-color: #E4DCCE !important; vertical-align: top; line-height: 1.45 !important; font-size: 13.5px !important; }
+.sbdocs table:not(.tbl) tr { background: #fff !important; }
 
 /* Two-column layout helper for doc pages */
 .sj-cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 28px; align-items: start; }

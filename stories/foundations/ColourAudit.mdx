@@ -1,11 +1,19 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { GradebookVariables, LiteralColours, ContrastTable } from './ColourAudit';
+import { GradebookVariables, LiteralColours, ContrastTable, SimilarColours } from './ColourAudit';
 
 <Meta title="Foundations/Colour audit" />
 
 # Colour audit
 
 <p className="sj-lede">Every colour the app uses today, counted straight from its source files each time Storybook builds. A working page for choosing the palette; it will be replaced by <em>Design tokens</em>.</p>
+
+## Similar colours
+
+Colours whose difference is barely visible (OKLab distance under 0.06 between every pair in a
+group). The right-hand column is where the group goes in the *Palette proposal*, by role (what the
+colour is used for); hover a colour to see its own destination.
+
+<SimilarColours />
 
 <div className="sj-cols">
 <div>
