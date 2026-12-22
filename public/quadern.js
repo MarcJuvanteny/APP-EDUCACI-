@@ -9,6 +9,12 @@ var trimestres = ['1r Trimestre','2n Trimestre','3r Trimestre'];
 // valor al seu propi codi.
 var NIVELL_APP = 'primaria';
 
+// Compte de demostració públic: no es pot canviar la contrasenya ni demanar correus.
+// La barrera real és a la base de dades (supabase/demo/setup.sql); això només
+// evita que la pantalla ofereixi accions que fallaran.
+var EMAIL_DEMO = 'demo@sejusedu.com';
+function esCompteDemo(email){ return (email||'').trim().toLowerCase()===EMAIL_DEMO; }
+
 var mesCursos = [
   {curs:'3r A', assigns:['Català','Castellà','Anglès']},
   {curs:'4t B', assigns:['Català','Matemàtiques']}
@@ -990,6 +996,7 @@ function demanarRecuperacio(){
   var sb=window.__QUADERN_SUPABASE__; if(!sb){toast('Base de dades no configurada');return;}
   var email=(document.getElementById('rec-email').value||'').trim().toLowerCase();
   if(!validarEmail(email)){toast('Correu electrònic no vàlid');return;}
+  if(esCompteDemo(email)){toast('El compte de demostració no rep correus. La contrasenya és a la pàgina de la demo.');return;}
   sb.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/recuperar-contrasenya'}).then(function(res){
     if(res.error){toast(traduirErrorSupabase(res.error.message));return;}
     toast('T\'hem enviat un correu amb l\'enllaç ✓');
@@ -1018,7 +1025,10 @@ function obrirEditarPerfil(){
       +'<div class="fg"><label class="flbl">Centre</label><input class="input" id="ep-centre" value="'+escHtml(prof.centre)+'"></div>'
       +'<div class="fg"><label class="flbl">Any escolar</label><input class="input" id="ep-any" value="'+escHtml(prof.any)+'"></div>'
     +'</div>'
-    +(window.__QUADERN_SUPABASE__&&authState.isLogged
+    +(window.__QUADERN_SUPABASE__&&authState.isLogged&&esCompteDemo(authState.user&&authState.user.email)
+      ?'<div class="flbl" style="margin:6px 0 12px;font-weight:400;">Al compte de demostració no es pot canviar la contrasenya.</div>'
+      :'')
+    +(window.__QUADERN_SUPABASE__&&authState.isLogged&&!esCompteDemo(authState.user&&authState.user.email)
       ?'<div class="flbl" style="margin:6px 0 8px;">Canviar contrasenya <span style="font-weight:400;">(deixa-ho en blanc per mantenir l\'actual)</span></div>'
         +'<div class="fg"><label class="flbl">Contrasenya actual</label><input class="input" id="ep-pass-actual" type="password" autocomplete="current-password"></div>'
         +'<div class="g2" style="gap:8px;">'
@@ -1062,6 +1072,7 @@ function canviarContrasenya(passActual,passNova){
   var sb=window.__QUADERN_SUPABASE__;
   var email=authState.user&&authState.user.email;
   if(!sb||!email){toast('Cal tenir la sessió iniciada');return Promise.resolve(false);}
+  if(esCompteDemo(email)){toast('Al compte de demostració no es pot canviar la contrasenya');return Promise.resolve(false);}
   return sb.auth.signInWithPassword({email:email,password:passActual}).then(function(res){
     if(res.error){
       toast(res.error.message&&res.error.message.toLowerCase().indexOf('invalid login credentials')!==-1

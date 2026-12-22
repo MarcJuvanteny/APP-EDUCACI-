@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getAuthedUser } from "../../lib/supabaseServer";
 import { checkRateLimit, clientIp } from "../../lib/rateLimit";
+import { esCompteDemo, consumirGeneracioDemo, DEMO_LIMIT_DIARI, DEMO_MAX_ALUMNES } from "../../lib/demo";
 import { generarComentarisSchema } from "./schema";
 
 // Endpoint "sensible": crida l'API d'Anthropic (cost per petició) i processa
@@ -488,6 +489,23 @@ export async function POST(req) {
     );
   }
   const { etapa, curs, classe, alumnes, mode } = parsed.data;
+
+  // Compte de demostració: límits propis abans de cap crida a Claude (app/lib/demo.js).
+  if (esCompteDemo(user)) {
+    if (alumnes.length > DEMO_MAX_ALUMNES) {
+      return Response.json(
+        { error: `Al compte de demostració, com a màxim ${DEMO_MAX_ALUMNES} alumnes per informe.` },
+        { status: 400 }
+      );
+    }
+    if (!(await consumirGeneracioDemo(req))) {
+      console.warn("[demo] Límit diari de generacions IA assolit (o comptador no disponible)");
+      return Response.json(
+        { error: `El compte de demostració permet ${DEMO_LIMIT_DIARI} informes amb IA al dia. Torna-ho a provar demà.` },
+        { status: 429 }
+      );
+    }
+  }
 
   const anthropic = client();
 
