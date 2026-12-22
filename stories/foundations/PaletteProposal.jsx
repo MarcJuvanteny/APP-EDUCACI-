@@ -84,3 +84,30 @@ export function SideBySide() {
     </div>
   );
 }
+
+// Screenshots of real app screens (no personal data), taken with Playwright:
+// "before" as the app is today, "after" with the proposal CSS injected into the
+// screenshot browser only. The calendar events are the sample events built
+// into weekly-calendar.jsx (EVENTS_INICIALS).
+const SHOTS = import.meta.glob('./proposal-shots/*.png', { eager: true, import: 'default' });
+const shot = (name, v) => SHOTS[`./proposal-shots/${name}-${v}.png`];
+const SCREENS = [
+  ['calendar', 'Planning calendar'],
+  ['calendar-new-event', 'Calendar · "Nou event" dialog'],
+  ['register', 'Sign-up'],
+  ['login', 'Log-in'],
+];
+
+export function InTheApp() {
+  return (
+    <div className="sb-unstyled" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 16px' }}>
+      <div className="sj-label">Today</div>
+      <div className="sj-label" style={{ color: '#B5562F' }}>Proposed</div>
+      {SCREENS.map(([name, label]) => [
+        <div key={name + 'h'} style={{ gridColumn: '1 / -1', fontSize: 13, fontWeight: 600, color: '#262220', marginTop: 10 }}>{label}</div>,
+        <img key={name + 'b'} src={shot(name, 'before')} alt={`${label}, today`} style={{ width: '100%', border: '1px solid #E4DCCE', borderRadius: 8 }} />,
+        <img key={name + 'a'} src={shot(name, 'after')} alt={`${label}, proposed`} style={{ width: '100%', border: '1px solid #E4DCCE', borderRadius: 8 }} />,
+      ])}
+    </div>
+  );
+}

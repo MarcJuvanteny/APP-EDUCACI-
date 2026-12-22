@@ -1,7 +1,7 @@
 // PROPOSAL, not applied to the app. Six base colours; everything else is one of
 // them with opacity. Used by the "Palette proposal" page and the "Similar
 // colours" mapping on the Colour audit page.
-import { over } from './colour-utils';
+import { over } from './colour-utils.js';
 
 export const BASE = {
   ink: '#262220',
@@ -90,3 +90,44 @@ const ROLE_OF = {
 export function roleOf(hex, nearest) {
   return ROLE_OF[hex.toUpperCase()] || nearest(hex);
 }
+
+// The planning calendar (programacio-calendari.css) mapped onto the same six
+// colours. Every hand-picked beige goes to one role.
+export const PROPOSED_CALENDAR_CSS = `
+:root {
+  --bg: #F6F2EA; --paper: #F6F2EA;
+  --line: rgb(38 34 32 / .12); --gray: rgb(38 34 32 / .2);
+  --muted: rgb(38 34 32 / .7); --text: #262220;
+  --clay: #B5562F; --moss: #566B47; --honey: #B98627; --sky: #566B47; --plum: #B5562F;
+}
+/* page: flat paper, no beige gradients */
+.spg-root { background: #F6F2EA !important; }
+/* surfaces: white */
+.cal-grid, .cc.today, .inp, .chip, .btn:not(.btn-clay), .nav-btn, .today-btn, .det-nota, .sidebar-mes:hover { background: #FFFFFF !important; }
+/* strips: paper */
+.dh, .dh-time, .tc { background: #F6F2EA !important; }
+/* selected / today: the same terracotta tint as the gradebook */
+.sidebar-mes.actiu, .chip.on { background: rgb(181 86 47 / .1) !important; border-color: #B5562F !important; }
+.dh-today { background: rgb(181 86 47 / .1) !important; }
+/* borders: ink with opacity */
+.sidebar-mes:hover, .inp, .chip, .btn:not(.btn-clay), .nav-btn, .today-btn { border-color: rgb(38 34 32 / .12) !important; }
+.det-nota { border-color: rgb(38 34 32 / .2) !important; }
+/* text greys: one muted text */
+.spg-sidebar-title, .dh-name, .tc, .flbl, .det-curs, .det-meta { color: rgb(38 34 32 / .7) !important; }
+.dh-num { color: #262220 !important; }
+.toast { background: #262220 !important; }
+.now-line { border-top-color: #B5562F !important; }
+.now-dot { background: #B5562F !important; }
+/* Events: colours come from COLORS / COLORS_LIGHT in weekly-calendar.jsx (inline
+   styles). Text goes to ink (honey and clay text fail 4.5:1 on their tints);
+   the course colour stays in the fill and the border. Blue -> moss, plum -> clay,
+   gray ("General") -> paper. */
+.ev { color: #262220 !important; }
+.ev[style*="rgb(251, 234, 224)"], .ev[style*="rgb(241, 232, 241)"] { background: rgb(181 86 47 / .1) !important; border-color: rgb(181 86 47 / .35) !important; }
+.ev[style*="rgb(234, 239, 227)"], .ev[style*="rgb(230, 239, 242)"] { background: rgb(86 107 71 / .12) !important; border-color: rgb(86 107 71 / .35) !important; }
+.ev[style*="rgb(251, 241, 222)"] { background: rgb(185 134 39 / .14) !important; border-color: rgb(185 134 39 / .45) !important; }
+.ev[style*="rgb(237, 231, 219)"] { background: #F6F2EA !important; border-color: rgb(38 34 32 / .2) !important; }
+`;
+
+/** PROPOSED_CSS applied to the whole page instead of a .sj-proposed wrapper. */
+export const PROPOSED_CSS_GLOBAL = PROPOSED_CSS.replace(/\.sj-proposed \{/, ':root {').replace(/\.sj-proposed /g, '');
