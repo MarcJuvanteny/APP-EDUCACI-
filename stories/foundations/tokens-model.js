@@ -58,32 +58,42 @@ export function contrast(a, b) {
 /** Is this token a colour (as opposed to a font, radius or shadow)? */
 export const isColour = (t) => /^#|^var\(--|^color-mix/.test(t.value) && /Colour/i.test(t.group);
 
-// Every text/background pair the app uses: [where, text, background, underneath].
-const grades = [['Grade ≥ 7', 'moss', 'moss-l'], ['Grade 5 – 6.9', 'sky', 'sky-l'], ['Grade 4 – 4.9', 'ink', 'honey-l'], ['Grade < 4', 'ink', 'clay-l'], ['Privacy note', 'ink', 'honey-l']];
-export const PAIRS = [
-  ['Body text on paper', 'ink', 'paper', PAPER],
-  ['Body text on cards', 'ink', 'surface', WHITE],
-  ['Muted text on paper', 'text-muted', 'paper', PAPER],
-  ['Muted text on cards', 'text-muted', 'surface', WHITE],
-  ['Primary button', 'surface', 'clay', WHITE],
-  ['Primary button, hover', 'surface', 'clay-deep', WHITE],
-  ['Accent text on cards (danger button)', 'clay-deep', 'surface', WHITE],
-  ['Accent text on paper (eyebrows, links)', 'clay-deep', 'paper', PAPER],
-  ['Active tab, selected chip', 'clay-deep', 'clay-l', WHITE],
-  ['Active tab on paper', 'clay-deep', 'clay-l', PAPER],
-  ...grades.flatMap(([n, fg, bg]) => [[n + ' · on white', fg, bg, WHITE], [n + ' · on paper', fg, bg, PAPER]]),
-  ['"Propi" pill, import note', 'moss', 'moss-l', PAPER],
-  ['Calendar event', 'ink', 'clay-l', WHITE],
-  ['Calendar event, General', 'ink', 'paper', WHITE],
-  ['Toast', 'paper', 'ink', WHITE],
-  ['Commit badge', 'text-muted', 'paper', PAPER],
+// Every text/background pair the app uses, grouped the way they are read:
+// one row per role, each pair inside it measured on its own.
+// Pair: [label, text, background, underneath]. "Underneath" only matters for
+// --text-muted, the one text colour that is still transparent; the -l tints
+// are opaque, so they look the same on paper and on white.
+export const GROUPS = [
+  { name: 'Body text', uses: 'All text on the page and on cards', pairs: [
+    ['on paper', 'ink', 'paper', PAPER], ['on cards', 'ink', 'surface', WHITE]] },
+  { name: 'Muted text', uses: 'Labels, hints, commit badge', pairs: [
+    ['on paper', 'text-muted', 'paper', PAPER], ['on cards', 'text-muted', 'surface', WHITE]] },
+  { name: 'Primary button', uses: 'Main action of each screen', pairs: [
+    ['rest', 'surface', 'clay', WHITE], ['hover', 'surface', 'clay-deep', WHITE]] },
+  { name: 'Accent text', uses: 'Danger button, grades below 5 as text, eyebrows, links, active tab, selected chip', pairs: [
+    ['on cards', 'clay-deep', 'surface', WHITE], ['on paper', 'clay-deep', 'paper', PAPER], ['on clay-l', 'clay-deep', 'clay-l', WHITE]] },
+  { name: 'Ink on a tint', uses: 'Grade below 5, privacy note, calendar events (one tint per course)', pairs: [
+    ['clay-l', 'ink', 'clay-l', WHITE], ['honey-l', 'ink', 'honey-l', WHITE], ['moss-l', 'ink', 'moss-l', WHITE], ['sky-l', 'ink', 'sky-l', WHITE]] },
+  { name: 'Colour on its own tint', uses: 'Grade 7 or more, grade 5 – 6.9, "Propi" pill, import note', pairs: [
+    ['moss', 'moss', 'moss-l', WHITE], ['sky', 'sky', 'sky-l', WHITE]] },
+  { name: 'Toast', uses: 'Confirmation messages', pairs: [
+    ['paper on ink', 'paper', 'ink', WHITE]] },
 ];
 
-/** Each pair resolved: { where, fg, bg, front, back, ratio }. */
+/** Every pair resolved: { where, group, label, fg, bg, front, back, ratio }. */
 export function resolvePairs(tokens) {
-  return PAIRS.map(([where, fg, bg, under]) => {
+  return GROUPS.flatMap((g) => g.pairs.map(([label, fg, bg, under]) => {
     const back = resolve(tokens, `var(--${bg})`, under);
     const front = resolve(tokens, `var(--${fg})`, back);
-    return { where, fg, bg, front, back, ratio: contrast(front, back) };
+    return { where: `${g.name} · ${label}`, group: g.name, label, fg, bg, front, back, ratio: contrast(front, back) };
+  }));
+}
+
+/** Groups with their resolved pairs and the worst ratio among them. */
+export function resolveGroups(tokens) {
+  const all = resolvePairs(tokens);
+  return GROUPS.map((g) => {
+    const pairs = all.filter((p) => p.group === g.name);
+    return { ...g, pairs, min: Math.min(...pairs.map((p) => p.ratio)) };
   });
 }

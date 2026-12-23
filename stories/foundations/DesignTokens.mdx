@@ -9,8 +9,9 @@ import { BaseColours, DerivedColours, Aliases, TypeRadiusShadow, ContrastTable }
 
 ## Colour
 
-Seven base colours. Everything else is one of them with opacity, or mixed with ink, so a tint can
-never drift into a new beige.
+Seven base colours. Everything else is one of them with opacity, or mixed with another base colour,
+so a tint can never drift into a new beige. The `-l` tints are opaque (mixed with paper): they look
+the same on paper and on white cards.
 
 <BaseColours />
 
@@ -48,7 +49,8 @@ token above.
 
 ## Contrast
 
-Every text and background pair the app uses, measured with the WCAG 2 formula. `tests/tokens.test.js`
-runs the same list and fails the build if any pair drops below 4.5:1.
+Every text and background pair the app uses, grouped by role. Each pair in a row is measured with the
+WCAG 2 formula, and the row shows its worst ratio. `tests/tokens.test.js` checks every pair on its own
+and fails the build if any drops below 4.5:1.
 
 <ContrastTable />

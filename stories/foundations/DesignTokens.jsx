@@ -1,7 +1,7 @@
 // Everything on the Design tokens page is read from app/tokens.css at build
 // time (Vite ?raw import) and resolved by tokens-model.js — nothing is copied.
 import css from '../../app/tokens.css?raw';
-import { BASE, PAPER, WHITE, parseTokens, resolve, resolvePairs, isColour } from './tokens-model';
+import { BASE, PAPER, WHITE, parseTokens, resolve, resolveGroups, isColour } from './tokens-model';
 
 const tokens = parseTokens(css);
 const entries = Object.entries(tokens);
@@ -109,29 +109,34 @@ export function TypeRadiusShadow() {
   );
 }
 
-/** WCAG contrast of every text/background pair the app uses. */
+/** WCAG contrast, one row per role; every pair inside a row is measured. */
 export function ContrastTable() {
-  const pairs = resolvePairs(tokens);
-  const half = Math.ceil(pairs.length / 2);
-  const Table = ({ rows }) => (
-    <table style={{ borderCollapse: 'collapse', width: '100%' }}>
-      <thead><tr><th style={th}>Where</th><th style={th}>Sample</th><th style={th}>Text / background</th><th style={th}>Ratio</th></tr></thead>
+  const groups = resolveGroups(tokens);
+  const ok = (r) => (r >= 4.5 ? 'var(--moss)' : 'var(--clay-deep)');
+  return (
+    <table className="sb-unstyled" style={{ borderCollapse: 'collapse', width: '100%' }}>
+      <thead><tr><th style={th}>Role</th><th style={th}>Pairs</th><th style={th}>Worst</th></tr></thead>
       <tbody>
-        {rows.map((p) => (
-          <tr key={p.where}>
-            <td style={td}>{p.where}</td>
-            <td style={td}><span style={{ background: p.back, color: p.front, padding: '2px 8px', borderRadius: 6, fontWeight: 700, fontSize: 12.5, boxShadow: 'inset 0 0 0 1px var(--border)' }}>Aa 6,5</span></td>
-            <td style={{ ...td, ...code }}>{p.fg} / {p.bg}</td>
-            <td style={{ ...td, fontWeight: 700, color: p.ratio >= 4.5 ? 'var(--moss)' : 'var(--clay-deep)', whiteSpace: 'nowrap' }}>{p.ratio.toFixed(2)} {p.ratio >= 4.5 ? 'AA' : 'Fail'}</td>
+        {groups.map((g) => (
+          <tr key={g.name}>
+            <td style={{ ...td, width: '34%' }}>
+              <div style={{ fontWeight: 700 }}>{g.name}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{g.uses}</div>
+            </td>
+            <td style={td}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px 16px' }}>
+                {g.pairs.map((p) => (
+                  <span key={p.label} title={`${p.fg} / ${p.bg}`} style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                    <span style={{ background: p.back, color: p.front, padding: '2px 8px', borderRadius: 6, fontWeight: 700, fontSize: 12.5, boxShadow: 'inset 0 0 0 1px var(--border)' }}>Aa 6,5</span>
+                    <span style={{ fontSize: 12 }}>{p.label} <span style={{ ...code, color: ok(p.ratio) }}>{p.ratio.toFixed(2)}</span></span>
+                  </span>
+                ))}
+              </div>
+            </td>
+            <td style={{ ...td, fontWeight: 700, color: ok(g.min), whiteSpace: 'nowrap' }}>{g.min.toFixed(2)} {g.min >= 4.5 ? 'AA' : 'Fail'}</td>
           </tr>
         ))}
       </tbody>
     </table>
-  );
-  return (
-    <div className="sb-unstyled" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 18 }}>
-      <Table rows={pairs.slice(0, half)} />
-      <Table rows={pairs.slice(half)} />
-    </div>
   );
 }

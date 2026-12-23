@@ -10,6 +10,19 @@ SeJus is a web app that takes the admin work of student assessment off teachers'
 
 🔗 **[sejusedu.com](https://sejusedu.com)**
 
+## Try the demo
+
+Log in at **[sejusedu.com](https://sejusedu.com)** with the demo account. No sign-up needed.
+
+| | |
+|---|---|
+| Email | `demo@sejusedu.com` |
+| Password | `SejusDemo2026` |
+
+It opens as a primary-school teacher with two classes (4t A and 5è B), 22 students, graded activities for the first term and a weekly timetable. All names and grades are fictitious.
+
+The account is shared, so other visitors may have changed things, and it is reset from time to time. AI reports are limited to 4 per school year per account, so they may already be used up.
+
 ## Features
 
 - **Gradebook** by class, subject and term, using achievement levels
@@ -74,6 +87,7 @@ npm run dev     # start the dev server at http://localhost:3000
 npm test        # run the test suite
 npm run lint    # lint the code
 npm run build   # production build
+npm run seed:demo -- --apply   # reset the demo account's data (needs DEMO_PASSWORD)
 ```
 
 ## Privacy

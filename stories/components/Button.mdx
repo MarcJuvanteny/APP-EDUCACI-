@@ -21,6 +21,10 @@ import * as Stories from './Button.stories';
 | Ghost | `btn btn-ghost` | Cancel and close, so they don't compete | "Cancel·lar" in every dialog |
 | Danger | `btn btn-danger` | Anything that deletes data | "Eliminar curs", "Tancar sessió" |
 
+**Confirming a delete.** The first step ("Eliminar curs") is Danger. The last button of the
+confirmation dialog ("Sí, eliminar") is Primary: by then the dialog has already warned, and this is
+the one action that moves forward. There is no separate filled-danger style.
+
 Add `btn-sm` for toolbars and rows of cards. The app uses it with Default, Primary and Danger,
 never with Ghost.
 
@@ -36,6 +40,7 @@ never with Ghost.
 | `.btn-ghost` | No border, no fill until hover |
 | `.btn-danger` | `--clay-deep` text (terracotta text alone is 4.33:1 on paper), terracotta-tint border |
 | `.btn-sm` | 30px min height, tighter padding, 12px text |
+| `:disabled` | 45% opacity, no hover; set the `disabled` attribute, there is no class |
 
 On screens under 768px, both sizes grow (13px text, 34px small) for easier tapping.
 
@@ -55,9 +60,10 @@ On screens under 768px, both sizes grow (13px text, 34px small) for easier tappi
 - **Focus has no custom style.** `quadern.css` has no focus rule for `.btn`, so keyboard users get
   the browser's default ring. It can't be forced in a static preview: click inside the canvas and
   press Tab to see it. It is visible, but not on-brand.
-- **Disabled has no custom style either.** When deleting a class, "Sí, eliminar" stays disabled
-  until the teacher types the class name, but it looks the same as an enabled button. Always pair a
-  disabled button with text that says what to do (the app does: "Per confirmar, escriu el nom del curs").
+- **Disabled is faded to 45% and ignores hover.** When deleting a class, "Sí, eliminar" stays
+  disabled until the teacher types the class name. Always pair a disabled button with text that says
+  what to do (the app does: "Per confirmar, escriu el nom del curs"). WCAG doesn't require contrast
+  for disabled controls, so the faded text is allowed.
 
 </div>
 <div>

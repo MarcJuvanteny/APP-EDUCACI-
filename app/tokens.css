@@ -5,7 +5,9 @@
  * not define colours of their own.
  *
  * Colour rule: seven base colours. Every other colour is one of them with
- * opacity (color-mix with transparent) or mixed with ink. No other hex.
+ * opacity (color-mix with transparent) or mixed with another base colour.
+ * No other hex. The -l tints are opaque (mixed with paper), so a tint looks
+ * the same on paper and on white cards and has one contrast value.
  * tests/tokens.test.js checks this and the WCAG contrast of every pair the
  * app uses.
  */
@@ -14,9 +16,9 @@
   --ink: #262220;      /* text */
   --paper: #F6F2EA;    /* page background */
   --surface: #FFFFFF;  /* cards, fields, dialogs */
-  --clay: #B5562F;     /* brand accent, primary action, grade < 4 */
+  --clay: #B5562F;     /* brand accent, primary action, grade < 5 */
   --moss: #566B47;     /* grade >= 7 */
-  --honey: #B98627;    /* grade 4, privacy note */
+  --honey: #B98627;    /* privacy note, course and competency colour */
   --sky: #3C6B82;      /* grade 5 - 6.9 */
 
   /* ── Colour: derived ── */
@@ -24,10 +26,10 @@
   --border: color-mix(in srgb, var(--ink) 12%, transparent);
   --border-strong: color-mix(in srgb, var(--ink) 20%, transparent);
   --clay-deep: color-mix(in srgb, var(--clay) 80%, var(--ink)); /* primary hover; clay text on clay tint */
-  --clay-l: color-mix(in srgb, var(--clay) 10%, transparent);
-  --moss-l: color-mix(in srgb, var(--moss) 10%, transparent);
-  --honey-l: color-mix(in srgb, var(--honey) 14%, transparent);
-  --sky-l: color-mix(in srgb, var(--sky) 10%, transparent);
+  --clay-l: color-mix(in srgb, var(--clay) 10%, var(--paper));
+  --moss-l: color-mix(in srgb, var(--moss) 10%, var(--paper));
+  --honey-l: color-mix(in srgb, var(--honey) 14%, var(--paper));
+  --sky-l: color-mix(in srgb, var(--sky) 10%, var(--paper));
 
   /* ── Colour: names the app's CSS and JS already use ── */
   --ink2: var(--text-muted);

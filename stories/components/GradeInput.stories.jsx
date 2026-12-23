@@ -2,7 +2,7 @@ import { Html, Label, source } from '../_specimen';
 
 // Same markup as the grading grids in public/quadern.js (~line 2077):
 //   <input type="number" class="nota-input {band}" min="0" max="10" step="0.1" placeholder="—">
-// The band class comes from notaClass(): >= 7 'na', >= 5 'nb', >= 4 'nc', else 'nd'.
+// The band class comes from notaClass(): >= 7 'na', >= 5 'nb', else 'nd'.
 // The aria-label is an addition: the app's cells have no accessible name yet.
 const cell = (band, value, extra = '') =>
   `<input type="number" class="nota-input${band ? ' ' + band : ''}${extra}" value="${value}" placeholder="—" min="0" max="10" step="0.1" aria-label="Grade, student 4">`;
@@ -10,8 +10,7 @@ const cell = (band, value, extra = '') =>
 const BANDS = [
   ['≥ 7', 'na', '8.5', 'Notable / Excel·lent'],
   ['5 – 6.9', 'nb', '6', 'Suficient'],
-  ['4 – 4.9', 'nc', '4', 'Just below a pass'],
-  ['< 4', 'nd', '3.2', 'No assolit'],
+  ['< 5', 'nd', '4.2', 'No assolit'],
   ['Empty', '', '', 'Not graded yet'],
 ];
 
@@ -22,7 +21,7 @@ export default {
 export const Bands = {
   parameters: source(BANDS.map(([, b, v]) => cell(b, v))),
   render: () => (
-    <div className="sj-grid" style={{ gridTemplateColumns: 'repeat(5, max-content)', gap: '8px 28px' }}>
+    <div className="sj-grid" style={{ gridTemplateColumns: 'repeat(4, max-content)', gap: '8px 28px' }}>
       {BANDS.map(([l]) => <Label key={l}>{l}</Label>)}
       {BANDS.map(([l, b, v]) => <Html key={l} html={cell(b, v)} />)}
       {BANDS.map(([l, , , note]) => (

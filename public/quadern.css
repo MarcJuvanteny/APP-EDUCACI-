@@ -92,6 +92,8 @@ nav{background:var(--surface);border-bottom:1px solid var(--line);display:grid;g
 .btn-ghost{border-color:transparent;background:none;}
 .btn-sm{padding:4px 8px;font-size:12px;}
 .btn-danger{color:var(--clay-deep);border-color:var(--clay-l);}
+/* Disabled: faded, and no hover (pointer-events) so it can't look clickable. */
+.btn:disabled{opacity:.45;pointer-events:none;}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--rl);padding:16px 18px;margin-bottom:12px;}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
@@ -134,7 +136,6 @@ textarea.input{resize:vertical;line-height:1.6;}
 .nota-input:focus{border-color:var(--clay);box-shadow:0 0 0 3px var(--clay-l);}
 .nota-input.na{background:var(--moss-l);color:var(--moss);border-color:var(--moss-l);}
 .nota-input.nb{background:var(--sky-l);color:var(--sky);border-color:var(--sky-l);}
-.nota-input.nc{background:var(--honey-l);color:var(--ink);border-color:var(--honey);}
 .nota-input.nd{background:var(--clay-l);color:var(--ink);border-color:var(--clay);}
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}

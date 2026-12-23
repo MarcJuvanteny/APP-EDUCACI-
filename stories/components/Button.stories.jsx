@@ -33,7 +33,8 @@ export const Variants = {
 };
 
 // State columns. Hover is forced with storybook-addon-pseudo-states, which
-// applies the real :hover rules from quadern.css. There is no Focus column:
+// applies the real :hover rules from quadern.css. Disabled is the real
+// attribute, styled by .btn:disabled (faded to 45%). There is no Focus column:
 // quadern.css has no focus rule for .btn, so focus is the browser's own ring,
 // which can't be forced in a static preview (Tab into the canvas to see it).
 const withState = (h, state) =>
@@ -46,7 +47,7 @@ export const States = {
   parameters: {
     pseudo: { hover: ['.is-hover'] },
     ...source(
-      '<!-- Disabled: the app sets the attribute; there is no extra class -->',
+      '<!-- Disabled: set the attribute; .btn:disabled fades it, no extra class -->',
       withState(DEFAULT_SIZE[3][1], 'Disabled'),
     ),
   },

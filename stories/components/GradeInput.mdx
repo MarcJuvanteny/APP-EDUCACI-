@@ -19,12 +19,12 @@ import * as Stories from './GradeInput.stories';
 | `.nota-input` | Always | 50×28px, centred bold number, cream fill |
 | `.na` | grade ≥ 7 | Green on pale green |
 | `.nb` | 5 – 6.9 | Blue on pale blue |
-| `.nc` | 4 – 4.9 | Ink on honey tint, honey border |
-| `.nd` | below 4 | Ink on terracotta tint, terracotta border |
+| `.nd` | below 5 | Ink on terracotta tint, terracotta border |
 
 The band is set by `notaClass()` in `quadern.js` every time the value changes. Note that the class
-names are positional (`na`→`nd`), **not** the curriculum acronyms: `.na` means *≥ 7*, not
-*No assolit*.
+names are positional, **not** the curriculum acronyms: `.na` means *≥ 7*, not *No assolit*.
+There is no `.nc`: grades 4 – 4.9 used to have their own honey band, but they are *No assolit* like
+any grade below 5, so they share `.nd` (the rubric scale already groups 1 – 4 the same way).
 
 </div>
 <div>
@@ -46,8 +46,8 @@ On screens under 768px it grows to 46×32px with 14px text.
 ### Accessibility
 
 - Every band reaches WCAG AA (4.5:1) on white and on paper; `tests/tokens.test.js` checks it.
-  Honey and terracotta text can't reach it on their own tints, so bands 4 and below 4 use ink
-  text and show the band in the fill and the border.
+  Terracotta text can't reach it on its own tint, so the band below 5 uses ink text and shows the
+  band in the fill and the border.
 
 - Colour is never the only signal: the number is always shown.
 - In the app the cell has no label; the gradebook row and column give it context visually only.

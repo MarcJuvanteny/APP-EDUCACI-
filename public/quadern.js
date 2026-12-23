@@ -522,8 +522,8 @@ function ava(al,w,fs){ return '<div class="ava" style="width:'+w+'px;height:'+w+
 function comentariAlumne(al,subj){ return (al.comentaris&&al.comentaris[subj])||''; }
 function setComentariAlumne(al,subj,text){ if(!al.comentaris) al.comentaris={}; al.comentaris[subj]=text; }
 function subjActual(){ var mc=mesCursos[estat.cursIdx]; return mc?mc.assigns[estat.subjIdx]:null; }
-function getColor(n){ if(n>=7)return 'moss'; if(n>=5)return 'sky'; if(n>=4)return 'honey'; return 'clay'; }
-function notaClass(n){ if(n>=7)return 'na'; if(n>=5)return 'nb'; if(n>=4)return 'nc'; return 'nd'; }
+function getColor(n){ if(n>=7)return 'moss'; if(n>=5)return 'sky'; return 'clay'; }
+function notaClass(n){ if(n>=7)return 'na'; if(n>=5)return 'nb'; return 'nd'; }
 function colorIdx(i){ return ['clay','moss','honey','sky','plum'][i%5]; }
 function ini2(nom){ var p=nom.trim().split(' ').filter(function(x){return x.length>0;}); return p.length>=2?(p[0][0]+p[p.length-1][0]).toUpperCase():nom.substring(0,2).toUpperCase(); }
 function toast(msg){ var t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(function(){t.remove();},2500); }
@@ -546,7 +546,8 @@ function afegirAssignaturaGlobal(nom){
 }
 function renderNota(n,big){
   if(n===null||n===undefined||n==='') return '<span style="color:var(--ink3);">'+(big?'—':'—')+'</span>';
-  var col=getColor(n); var sz=big?'14':'12';
+  // Text colour: plain clay is 4.33:1 on paper, so grades below 5 use clay-deep.
+  var col=getColor(n); if(col==='clay')col='clay-deep'; var sz=big?'14':'12';
   return '<span style="font-size:'+sz+'px;font-weight:700;color:var(--'+col+');">'+n+'</span>';
 }
 function notaMitjana(act,comp,ini){
@@ -1206,7 +1207,7 @@ function confirmarEliminarCurs(ci){
     +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Es perdran totes les notes, activitats i events d\'aquest curs. Aquesta acció no es pot desfer.</div>'
     +'<div class="fg"><label class="flbl">Per confirmar, escriu el nom del curs: <b>'+escHtml(mc.curs)+'</b></label><input class="input" id="del-curs-confirm" oninput="checkDelCursInput(this)" autocomplete="off"></div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" id="del-curs-btn" disabled style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarCursConfirmat('+ci+')">Sí, eliminar</button>'
+      +'<button class="btn btn-clay" id="del-curs-btn" disabled style="flex:1;" onclick="eliminarCursConfirmat('+ci+')">Sí, eliminar</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelCurs()">Cancel·lar</button>'
     +'</div>'
   +'</div>';
@@ -1276,7 +1277,7 @@ function confirmarEliminarAssignatura(ci,si){
     +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Es perdran totes les notes i activitats d\'aquesta assignatura per a aquest curs. Aquesta acció no es pot desfer.</div>'
     +'<div class="fg"><label class="flbl">Per confirmar, escriu el nom de l\'assignatura: <b>'+escHtml(subj)+'</b></label><input class="input" id="del-assig-confirm" oninput="checkDelAssigInput(this)" autocomplete="off"></div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" id="del-assig-btn" disabled style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarAssignaturaConfirmat('+ci+','+si+')">Sí, eliminar</button>'
+      +'<button class="btn btn-clay" id="del-assig-btn" disabled style="flex:1;" onclick="eliminarAssignaturaConfirmat('+ci+','+si+')">Sí, eliminar</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelAssig()">Cancel·lar</button>'
     +'</div>'
   +'</div>';
@@ -2159,7 +2160,7 @@ function confirmarEliminarProva(){
     +'<div style="font-size:13px;color:var(--ink2);text-align:center;margin-bottom:10px;">'+pv('eliminaras')+': <b>'+escHtml(g.nom)+'</b></div>'
     +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">'+pv('perdran')+' ('+escHtml(g.comps.map(function(x){return x.comp.nom;}).join(', '))+').</div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarProvaConfirmat()">'+pv('siEliminar')+'</button>'
+      +'<button class="btn btn-clay" style="flex:1;" onclick="eliminarProvaConfirmat()">'+pv('siEliminar')+'</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelProva()">'+pv('cancelar')+'</button>'
     +'</div>'
   +'</div>';
@@ -2828,7 +2829,7 @@ function confirmarEliminarCriteri(compId,ci){
     +'<div style="font-size:13px;color:var(--ink2);text-align:center;margin-bottom:10px;">Eliminaràs: <b>'+escHtml(nom)+'</b></div>'
     +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Un cop eliminat, aquest apartat de la rúbrica es perdrà per sempre i no es podrà recuperar.</div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarCriteri(\''+compId+'\','+ci+')">Sí, eliminar</button>'
+      +'<button class="btn btn-clay" style="flex:1;" onclick="eliminarCriteri(\''+compId+'\','+ci+')">Sí, eliminar</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelCriteri()">Cancel·lar</button>'
     +'</div>'
   +'</div>';
@@ -3609,7 +3610,7 @@ function confirmarEliminarActivitat(){
     +'<div style="font-size:13px;color:var(--ink2);text-align:center;margin-bottom:10px;">Eliminaràs: <b>'+escHtml(act.nom)+'</b></div>'
     +'<div style="font-size:12.5px;color:var(--clay-deep);background:var(--clay-l);border-radius:var(--r);padding:10px 12px;margin-bottom:16px;text-align:center;line-height:1.6;">Es perdran totes les notes d\'aquesta activitat per a tots els alumnes. Aquesta acció no es pot desfer.</div>'
     +'<div style="display:flex;gap:8px;">'
-      +'<button class="btn btn-danger" style="flex:1;background:var(--clay);color:var(--surface);border-color:var(--clay);" onclick="eliminarActivitatConfirmat()">Sí, eliminar</button>'
+      +'<button class="btn btn-clay" style="flex:1;" onclick="eliminarActivitatConfirmat()">Sí, eliminar</button>'
       +'<button class="btn" style="flex:1;" onclick="tancarDelActivitat()">Cancel·lar</button>'
     +'</div>'
   +'</div>';
