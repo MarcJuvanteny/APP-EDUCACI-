@@ -15,6 +15,22 @@ const Swatch = ({ value, bg = WHITE, size = 26 }) => (
   </span>
 );
 
+// Older names the app's CSS and JS still use, shown next to the token they point to.
+const aliasesOf = (k) => entries
+  .filter(([, t]) => /names the app/.test(t.group) && t.value === `var(--${k})`)
+  .map(([a]) => '--' + a);
+const Aka = ({ k }) => {
+  const a = aliasesOf(k);
+  return a.length ? <div style={{ ...code, fontSize: 11, color: 'var(--text-muted)' }}>also {a.join(', ')}</div> : null;
+};
+
+// color-mix(...) in plain words: "ink at 70%" or "80% clay + ink".
+const plain = (v) => {
+  const m = v.match(/^color-mix\(in srgb,\s*var\(--([a-z0-9-]+)\)\s+(\d+)%,\s*(transparent|var\(--([a-z0-9-]+)\))\)$/);
+  if (!m) return v;
+  return m[3] === 'transparent' ? `${m[1]} at ${m[2]}%` : `${m[2]}% ${m[1]} + ${m[4]}`;
+};
+
 /** The seven base colours. */
 export function BaseColours() {
   return (
@@ -25,6 +41,7 @@ export function BaseColours() {
           <div style={{ lineHeight: 1.3 }}>
             <div style={{ ...code, fontWeight: 700, color: 'var(--ink)' }}>--{k} <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>{tokens[k].value}</span></div>
             <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{tokens[k].comment}</div>
+            <Aka k={k} />
           </div>
         </div>
       ))}
@@ -32,34 +49,37 @@ export function BaseColours() {
   );
 }
 
-/** Derived colours: formula, and what they look like on white and on paper. */
-export function DerivedColours() {
-  const rows = entries.filter(([k, t]) => isColour(t) && !BASE.includes(k) && /Colour: derived/.test(t.group));
-  return (
-    <table className="sb-unstyled" style={{ borderCollapse: 'collapse', width: '100%' }}>
-      <thead><tr><th style={th}>Token</th><th style={th}>On white</th><th style={th}>On paper</th><th style={th}>Defined as</th></tr></thead>
-      <tbody>
-        {rows.map(([k, t]) => (
-          <tr key={k}>
-            <td style={{ ...td, ...code, fontWeight: 700 }}>--{k}</td>
-            <td style={td}><span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Swatch value={t.value} /><span style={code}>{resolve(tokens, t.value, WHITE)}</span></span></td>
-            <td style={td}><span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Swatch value={t.value} bg={PAPER} /><span style={code}>{resolve(tokens, t.value, PAPER)}</span></span></td>
-            <td style={{ ...td, ...code, color: 'var(--text-muted)' }}>{t.value}{t.comment ? <div style={{ fontFamily: 'var(--font-body)', fontSize: 12 }}>{t.comment}</div> : null}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
+// Derived colours, by job. Any derived token not listed here still shows, under "Other".
+const DERIVED_GROUPS = [
+  ['Text and lines', ['text-muted', 'border', 'border-strong'], 'Ink at lower strength. Transparent, so they adapt to paper and to white.'],
+  ['Accent', ['clay-deep'], 'Clay darkened with ink: primary hover and accent text.'],
+  ['Tints', ['clay-l', 'moss-l', 'honey-l', 'sky-l'], 'Light backgrounds. Opaque, so they look the same on paper and on white.'],
+];
 
-/** Older names still used by quadern.css / quadern.js, and what they point to. */
-export function Aliases() {
-  const rows = entries.filter(([, t]) => /names the app/.test(t.group));
+/** Derived colours, grouped by job, each with its recipe in plain words. */
+export function DerivedColours() {
+  const derived = entries.filter(([k, t]) => isColour(t) && !BASE.includes(k) && /Colour: derived/.test(t.group)).map(([k]) => k);
+  const listed = DERIVED_GROUPS.flatMap((g) => g[1]);
+  const rest = derived.filter((k) => !listed.includes(k));
+  const groups = [...DERIVED_GROUPS.map(([n, ks, note]) => [n, ks.filter((k) => derived.includes(k)), note]), ...(rest.length ? [['Other', rest, '']] : [])];
   return (
-    <div className="sb-unstyled" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '4px 16px' }}>
-      {rows.map(([k, t]) => (
-        <div key={k} style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12.5 }}>
-          <Swatch value={t.value} size={18} /><span style={{ ...code, fontWeight: 700 }}>--{k}</span><span style={{ color: 'var(--text-muted)' }}>→</span><span style={code}>{t.value.replace(/^var\((--[a-z0-9-]+)\)$/, '$1')}</span>
+    <div className="sb-unstyled" style={{ display: 'grid', gap: 16 }}>
+      {groups.map(([name, keys, note]) => (
+        <div key={name}>
+          <div className="sj-label">{name}</div>
+          {note ? <div style={{ fontSize: 12.5, color: 'var(--text-muted)', margin: '2px 0 8px' }}>{note}</div> : null}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 8 }}>
+            {keys.map((k) => (
+              <div key={k} title={tokens[k].value} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '6px 8px', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface)' }}>
+                <Swatch value={tokens[k].value} bg={PAPER} size={30} />
+                <div style={{ lineHeight: 1.3 }}>
+                  <div style={{ ...code, fontWeight: 700, color: 'var(--ink)' }}>--{k}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{plain(tokens[k].value)} · <span style={code}>{resolve(tokens, tokens[k].value, PAPER)}</span></div>
+                  <Aka k={k} />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ))}
     </div>

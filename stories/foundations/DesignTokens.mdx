@@ -1,5 +1,5 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import { BaseColours, DerivedColours, Aliases, TypeRadiusShadow, ContrastTable } from './DesignTokens';
+import { BaseColours, DerivedColours, TypeRadiusShadow, ContrastTable } from './DesignTokens';
 
 <Meta title="Foundations/Design tokens" />
 
@@ -25,13 +25,6 @@ the same on paper and on white cards.
 </div>
 <div>
 
-### Older names
-
-`quadern.css` and `quadern.js` still use these names. They are aliases now, each pointing to a
-token above.
-
-<Aliases />
-
 ### How to use them
 
 - Text is `--ink`; secondary text is `--text-muted`.
@@ -39,6 +32,8 @@ token above.
 - A light background is the colour's `-l` tint. If its own colour can't reach 4.5:1 on that tint,
   the text is `--ink` and the colour moves to the border.
 - Borders are `--border`; use `--border-strong` only where `--border` would vanish.
+- "also --ink2…" under a colour lists older names that `quadern.css` and `quadern.js` still use.
+  They point to that token; use the token's own name in new code.
 
 </div>
 </div>
